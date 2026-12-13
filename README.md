@@ -4,7 +4,9 @@
 
 **Pixel Essentials adds 45 sounds and 21 vibration patterns to Resurrected Remix on Google Pixel devices.** Your current ringtone, notification sound and alarm stay selected. You can pick a new one whenever you like.
 
-On eligible Pixel phones, this test branch also lets Google’s [Clear Calling](#how-clear-calling-is-gated) appear under **Settings → Sound & vibration**.
+On eligible Pixel phones, Pixel Essentials also lets Google’s [Clear Calling](#how-clear-calling-is-gated) appear under **Settings → Sound & vibration**.
+
+On compatible Pixel phones, [Smart 5G](#smart-5g) is available per SIM and starts off.
 
 [View static banner](art/banner.png) · [Browse sounds](audio) · [Browse patterns](vibration)
 
@@ -30,26 +32,36 @@ The shared RR build includes both collections automatically for the 38 [listed P
 
 Every feature must pass [the shared Pixel gate](pixel-gate.mk) before it can install payloads or enable a Settings entry. Use the guarded section in Android.mk for new packages. For features selected by other repositories, include the same gate after product resolution and keep the feature disabled when Pixel Essentials is absent. A feature may narrow eligibility to a device subset. A build flag must never expand eligibility. Test a supported phone, a mismatched RR product, an unknown device and a non-Google manufacturer with the feature forced on.
 
+### Smart 5G
+
+Open **Settings → Network & internet → SIMs → your SIM → Smart 5G**. When enabled, it temporarily limits 5G on validated Wi-Fi, while the screen is off, when this SIM is inactive for data, during Battery Saver or below 10% charge. It leaves the preferred network selection alone.
+
+The [shared Pixel gate](pixel-gate.mk) and [5G phone list](Android.mk) control installation of `/product/etc/permissions/rr-pixel-smart-5g.xml`. Both Settings and SystemServer require the feature declared by this file. Without Pixel Essentials, the switch stays hidden and the service does not start. The switch also requires a valid subscription, LTE and NR support, compatible network controls and an unrestricted admin user.
+
+Set `TARGET_SUPPORTS_PIXEL_SMART_5G := false` in BoardConfig to omit the feature. Setting it to true cannot bypass the Pixel checks. This flag is independent of Clear Calling. Before changing from an earlier Smart 5G build to a build without the service, turn Smart 5G off on each SIM and allow the power restriction to clear.
+
+After flashing, check `adb shell pm has-feature org.resurrectedremix.feature.PIXEL_SMART_5G`. Expect true on eligible builds. Test switching Wi-Fi on and off with the screen awake and Battery Saver off, and verify your preferred network selection stays unchanged.
+
 ### How Clear Calling is gated
 
 This branch also lets Google's Device Connectivity Service show **Clear Calling** in **Settings → Sound & vibration** on eligible Pixel 7 and newer phones. It does not install Google's service or implement the audio processing. The menu depends on the installed Google packages and their own eligibility checks. Pixel 6 and older, tablets, other manufacturers and unknown targets retain RR's block.
 
-The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0-clear-calling/config/permissions/Android.mk) installs exactly one policy at `/product/etc/sysconfig/rr-clear-calling.xml`. The shared Pixel check runs first, followed by the [phone allowlist and feature flag](clear-calling.mk).
+The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0/config/permissions/Android.mk) installs exactly one policy at `/product/etc/sysconfig/rr-clear-calling.xml`. The shared Pixel check runs first, followed by the [phone allowlist and feature flag](clear-calling.mk).
 
 | Build result | Policy installed | What Settings does |
 | --- | --- | --- |
-| Both checks pass and the flag is enabled (default) | [Enabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0-clear-calling/config/permissions/clear-calling-enabled.xml) declares `org.resurrectedremix.feature.PIXEL_CLEAR_CALLING` | Allows Google’s Clear Calling entry when the service publishes it |
-| Either check fails, the flag is off, or Pixel Essentials is absent | [Disabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0-clear-calling/config/permissions/clear-calling-disabled.xml) disables `CcaSettingsActivity` | Keeps RR’s suppression in place |
+| Both checks pass and the flag is enabled (default) | [Enabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0/config/permissions/clear-calling-enabled.xml) declares `org.resurrectedremix.feature.PIXEL_CLEAR_CALLING` | Allows Google’s Clear Calling entry when the service publishes it |
+| Either check fails, the flag is off, or Pixel Essentials is absent | [Disabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0/config/permissions/clear-calling-disabled.xml) disables `CcaSettingsActivity` | Keeps RR’s suppression in place |
 
-[RR Settings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0-clear-calling/src/com/android/settings/dashboard/DashboardFragment.java#L373-L394) checks the package, activity and feature declaration before allowing the exception. The Google service (`com.google.android.apps.pixel.dcservice`) may still be installed on other devices for features such as Pixel Buds. Its presence alone does not enable Clear Calling.
+[RR Settings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/dashboard/DashboardFragment.java#L373-L394) checks the package, activity and feature declaration before allowing the exception. The Google service (`com.google.android.apps.pixel.dcservice`) may still be installed on other devices for features such as Pixel Buds. Its presence alone does not enable Clear Calling.
 
-### Test Clear Calling on rr-17.0-clear-calling
+### Test Smart 5G and Clear Calling
 
-The [local manifest](integration/pixel-essentials.xml) selects the matching test branches of vendor/rr, packages/apps/Settings and Pixel Essentials. Check for local edits and existing overrides for these paths before syncing. It also pins frameworks/base to rr-17.0-color-presets because Settings uses those APIs. Keep your existing device, kernel and GMS projects. If using custom overrides, match the four revisions there instead.
+The [local manifest](integration/pixel-essentials.xml) selects `rr-17.0` for Pixel Essentials, Settings, frameworks/base and vendor/rr. Check for local edits and existing overrides for these paths before syncing. These branches retain the color preset APIs and Clear Calling changes. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use [Muzel rr-17.0](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) to pick up all five device flags. If using custom overrides, match the four revisions there instead.
 
 ```sh
 mkdir -p .repo/local_manifests
-curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0-clear-calling/integration/pixel-essentials.xml \
+curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0/integration/pixel-essentials.xml \
   -o .repo/local_manifests/pixel-essentials.xml
 repo sync vendor/rr vendor/pixel-essentials packages/apps/Settings frameworks/base
 python3 vendor/pixel-essentials/tests/clear_calling.py
