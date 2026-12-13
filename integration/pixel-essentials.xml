@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <remote name="rr-pe-austin" fetch="https://github.com/austineyoung2000/" />
+    <remove-project path="vendor/rr" name="vendor_rr" />
+    <project path="vendor/rr" name="vendor_rr" remote="rr-pe-austin" revision="refs/heads/rr-17.0-pixel-essentials" />
+    <project path="vendor/pixel-essentials" name="pixel-essentials" remote="rr-pe-austin" revision="refs/heads/rr-17.0" />
+</manifest>

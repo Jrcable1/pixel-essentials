@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="config_notificationVibrationPatternToMetricIdMapping" translatable="false">
+        <item>RR_Classic_notification.xml,201</item>
+        <item>RR_Taps.xml,202</item>
+        <item>RR_Blip.xml,203</item>
+        <item>RR_Rumble.xml,204</item>
+        <item>RR_Waves.xml,205</item>
+        <item>RR_Soft_rise.xml,206</item>
+        <item>RR_Tremor.xml,207</item>
+        <item>RR_Fireworks.xml,208</item>
+        <item>RR_Rattlesnake.xml,209</item>
+        <item>RR_Whir.xml,210</item>
+        <item>RR_Rapid_fire.xml,211</item>
+    </string-array>
+    <string-array name="config_ringtoneVibrationPatternToMetricIdMapping" translatable="false">
+        <item>RR_Classic_ringtone.xml,101</item>
+        <item>RR_Bumps.xml,102</item>
+        <item>RR_Buzz.xml,103</item>
+        <item>RR_Rhythm.xml,104</item>
+        <item>RR_Swirl.xml,105</item>
+        <item>RR_Drumbeat.xml,106</item>
+        <item>RR_Swoop.xml,107</item>
+        <item>RR_Snare.xml,108</item>
+        <item>RR_Heartbeat.xml,110</item>
+        <item>RR_Gears.xml,111</item>
+    </string-array>
+</resources>
