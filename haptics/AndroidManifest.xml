@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.resurrectedremix.pixel.haptics">
+    <uses-permission android:name="android.permission.ACCESS_CONTEXT_HUB" />
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <queries>
+        <package android:name="com.google.android.pixelsystemservice" />
+    </queries>
+    <application android:name=".PixelHaptics" android:allowBackup="false"
+        android:directBootAware="true" android:persistent="true"
+        android:label="RR Pixel Adaptive Vibration">
+        <provider android:name=".StatusProvider"
+            android:authorities="org.resurrectedremix.pixel.haptics"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+    </application>
+</manifest>

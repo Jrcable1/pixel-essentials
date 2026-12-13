@@ -2,6 +2,8 @@
 
 # Pixel Essentials
 
+**[Adaptive Vibration](haptics/README.md)** is available for mustang, blazer and frankel after staging the matching Google firmware archive before the build.
+
 **Pixel Essentials adds 45 sounds and 21 vibration patterns to Resurrected Remix on Google Pixel devices.** Your current ringtone, notification sound and alarm stay selected. You can pick a new one whenever you like.
 
 On eligible Pixel phones, Pixel Essentials also lets Google’s [Clear Calling](#how-clear-calling-is-gated) appear under **Settings → Sound & vibration**.
@@ -57,7 +59,7 @@ The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0
 
 ### Test Smart 5G and Clear Calling
 
-The [local manifest](integration/pixel-essentials.xml) selects `rr-17.0` for Pixel Essentials, Settings, frameworks/base and vendor/rr. Check for local edits and existing overrides for these paths before syncing. These branches retain the color preset APIs and Clear Calling changes. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use [Muzel rr-17.0](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) to pick up all five device flags. If using custom overrides, match the four revisions there instead.
+The [local manifest](integration/pixel-essentials.xml) selects `rr-17.0` for Pixel Essentials, Settings, frameworks/base and vendor/rr. Check for local edits and existing overrides for these paths before syncing. These branches retain the color preset APIs and Clear Calling changes. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use [Muzel rr-17.0](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) to pick up the device flags. If using custom overrides, match the four revisions there instead.
 
 ```sh
 mkdir -p .repo/local_manifests

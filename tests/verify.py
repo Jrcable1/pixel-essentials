@@ -2,12 +2,14 @@
 """Check imported files, mappings and Make selection without an Android checkout."""
 import hashlib
 import os
+import sys
 from pathlib import Path
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
+muzel = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else None
 os.chdir(root)
 assets = {}
 for line in Path("SHA256SUMS").read_text().splitlines():
@@ -53,14 +55,37 @@ CLEAR_VARS := TEMP/clear.mk
 BUILD_PREBUILT := TEMP/module.mk
 BUILD_PHONY_PACKAGE := TEMP/group.mk
 TARGET_OUT_PRODUCT := product
+TARGET_OUT_SYSTEM_EXT := system_ext
 include product.mk
 include Android.mk
 all:
 	@echo $(foreach g,$(PRODUCT_PACKAGES),$(foreach m,$(requires.$(g)),$(if $(source.$(m)),$(source.$(m))=$(dest.$(m)),$(m))))
 """.replace("TEMP", td)
-    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None):
+    if muzel:
+        for phone in ("mustang", "blazer", "frankel"):
+            product_file = (muzel / ("rr_" + phone + ".mk")).read_text()
+            vendor = (muzel / phone / "proprietary-files-vendor.txt").read_text().splitlines()
+            for name in ("vice.so", "vice.napp_header"):
+                assert "vendor/etc/chre/" + name in vendor, (phone, name)
+            prefix, sep, _ = product_file.partition("$(call inherit-product, vendor/rr/config/common_full_phone.mk)")
+            assert sep and "TARGET_ENABLE_RR_PIXEL_ADAPTIVE := true" in prefix.splitlines(), phone
+            for flag in ("true", "false"):
+                block = prefix.replace("TARGET_ENABLE_RR_PIXEL_ADAPTIVE := true",
+                                       "TARGET_ENABLE_RR_PIXEL_ADAPTIVE := " + flag)
+                result = subprocess.check_output(
+                    ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE=" + phone,
+                     "TARGET_PRODUCT=rr_" + phone, "PRODUCT_MANUFACTURER=Google"],
+                    input=block + harness, text=True)
+                enabled = flag == "true" and Path(f"haptics/local/{phone}/google-haptics.zip").is_file()
+                assert ("RRPixelHaptics" in result) == enabled, phone
+                assert ("rr-pixel-adaptive.xml" in result) == enabled, phone
+                assert ("rr-google-haptics.zip" in result) == enabled, phone
+        print("Verified all three Muzel product prefixes with adaptive features on and off.")
+
+    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True):
         command = ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE="+device,
                    "PRODUCT_MANUFACTURER="+manufacturer, "TARGET_PRODUCT="+(product or "rr_"+device)]
+        command.append("TARGET_ENABLE_RR_PIXEL_ADAPTIVE=" + ("true" if adaptive else "false"))
         if smart is not None:
             command.append("TARGET_SUPPORTS_PIXEL_SMART_5G=" + smart)
         if not audio:
@@ -70,6 +95,12 @@ all:
         actual = subprocess.check_output(command, input=harness, text=True).split()
         wanted = []
         if allowed:
+            if device in {"mustang", "blazer", "frankel"} and adaptive:
+                archive = f"haptics/local/{device}/google-haptics.zip"
+                if Path(archive).is_file():
+                    wanted.extend(["RRPixelHaptics",
+                        "permissions/rr-pixel-adaptive.xml=product/etc/permissions/rr-pixel-adaptive.xml",
+                        archive + "=system_ext/etc/rr-google-haptics.zip"])
             if smart != "false" and device not in lte_or_tablet:
                 wanted.append(marker + "=product/etc/" + marker)
             for name, path in assets.items():
@@ -88,7 +119,9 @@ all:
         check(device, product="aosp_"+device, allowed=False)
     for d in ("", "cheeseburger", "beyond1lte", "mustang_extra", "muzel", "ranzel", "generic"):
         check(d, allowed=False)
+    for phone in ("mustang", "blazer", "frankel"):
+        check(phone, adaptive=False)
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 200 product cases including Smart 5G.")
+print("Verified 66 files, 21 mappings, 38 Pixel targets and 203 product cases including Smart 5G and Adaptive.")

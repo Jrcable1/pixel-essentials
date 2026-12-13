@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+android_app {
+    name: "RRPixelHaptics",
+    srcs: ["src/**/*.java"],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    optimize: { enabled: false },
+    jni_libs: ["librr_pixel_haptics"],
+    use_embedded_native_libs: true,
+    compile_multilib: "64",
+}
+
+cc_library_shared {
+    name: "librr_pixel_haptics",
+    srcs: ["allocate.cpp"],
+    header_libs: ["jni_headers"],
+    stl: "none",
+    sdk_version: "current",
+    compile_multilib: "64",
+}

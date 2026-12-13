@@ -5,6 +5,7 @@ include $(LOCAL_PATH)/pixel-gate.mk
 rr_pe_audio :=
 rr_pe_haptics :=
 rr_pe_smart_5g :=
+rr_pe_adaptive :=
 
 # All hardware-specific packages belong inside this gate.
 ifeq ($(rr_pe_eligible),true)
@@ -24,6 +25,33 @@ endef
 
 include $(LOCAL_PATH)/assets.mk
 rr_pe_haptics += RRPixelEssentialsVibrationOverlay
+
+# Adaptive Vibration requires a device-specific Google archive on the build host.
+ifneq ($(filter mustang blazer frankel,$(TARGET_DEVICE)),)
+ifneq ($(TARGET_ENABLE_RR_PIXEL_ADAPTIVE),false)
+ifneq ($(wildcard $(LOCAL_PATH)/haptics/local/$(TARGET_DEVICE)/google-haptics.zip),)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelAdaptiveFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-adaptive.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-adaptive.xml
+include $(BUILD_PREBUILT)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRGoogleHapticsRuntime
+LOCAL_MODULE_CLASS := ETC
+LOCAL_SYSTEM_EXT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_SYSTEM_EXT)/etc
+LOCAL_MODULE_STEM := rr-google-haptics.zip
+LOCAL_SRC_FILES := haptics/local/$(TARGET_DEVICE)/google-haptics.zip
+include $(BUILD_PREBUILT)
+rr_pe_adaptive := RRPixelAdaptiveFeature RRGoogleHapticsRuntime RRPixelHaptics
+else
+$(warning RR: Adaptive Vibration omitted. To include it before building, run python3 $(LOCAL_PATH)/haptics/check-build.py $(TARGET_DEVICE) --ensure)
+endif
+endif
+endif
 
 # Only 5G-capable Pixel phone families. Settings also checks the SIM and modem.
 TARGET_SUPPORTS_PIXEL_SMART_5G ?= true
@@ -60,6 +88,11 @@ LOCAL_MODULE := RRPixelEssentialsSmart5g
 LOCAL_REQUIRED_MODULES := $(rr_pe_smart_5g)
 include $(BUILD_PHONY_PACKAGE)
 
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsAdaptive
+LOCAL_REQUIRED_MODULES := $(rr_pe_adaptive)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_adaptive :=
 rr_pe_smart_5g :=
 rr_pe_install :=
 rr_pe_eligible :=
