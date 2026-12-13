@@ -2,6 +2,8 @@
 
 # Pixel Essentials
 
+**[Adaptive Sound](adaptive/ADAPTIVE_SOUND.md)** opens Google's speaker calibration settings on supported Muzel builds. See the Mustang test results and release verification procedure for maintainers.
+
 **[Adaptive Touch](adaptive/README.md)** uses the Google touch service on mustang, blazer and frankel. It works independently of the optional vibration archive.
 
 **[Adaptive Vibration](haptics/README.md)** is available for mustang, blazer and frankel after staging the matching Google firmware archive before the build.

@@ -71,6 +71,9 @@ all:
                 assert dependency in vendor, (phone, dependency)
             for name in ("vice.so", "vice.napp_header"):
                 assert "vendor/etc/chre/" + name in vendor, (phone, name)
+            apps = (muzel / phone / "proprietary-files.txt").read_text().splitlines()
+            aiai = "DevicePersonalizationAiAiPrebuiltPixel2025"
+            assert f"product/priv-app/{aiai}/{aiai}.apk;PRESIGNED" in apps, phone
             prefix, sep, _ = product_file.partition("$(call inherit-product, vendor/rr/config/common_full_phone.mk)")
             assert sep and "TARGET_ENABLE_RR_PIXEL_ADAPTIVE := true" in prefix.splitlines(), phone
             for flag in ("true", "false"):

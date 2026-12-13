@@ -2,7 +2,7 @@
 
 The owner can open **Settings → Display → Adaptive Touch** on mustang, blazer and frankel. The switch appears when the signed RR client has sent a context packet to the supported Google input service. Manual screen protector mode is independent.
 
-Use the matching `rr-17.0` branches of Pixel Essentials, Settings and Muzel. The Pixel Essentials product checks and `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` control both Adaptive Touch and Adaptive Vibration. Only vibration requires a separately staged firmware archive.
+Use the matching `rr-17.0` branches of Pixel Essentials, Settings and Muzel. The Pixel Essentials product checks and `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` control [Adaptive Sound](ADAPTIVE_SOUND.md), Adaptive Touch and Adaptive Vibration. Only vibration requires a separately staged firmware archive.
 
 The client checks the service version and interface hash before sending orientation, audio mode, adaptive and manual sensitivity, an absent optional IME state and the communication device. The Google service handles touch processing. The adaptive setting defaults to on. The client refreshes after rotation, audio changes, user switches and service restarts.
 

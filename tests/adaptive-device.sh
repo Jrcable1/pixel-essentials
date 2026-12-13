@@ -13,6 +13,13 @@ echo "Build $(shell getprop ro.build.fingerprint)"
 echo "Pixel Essentials adaptive marker $(shell pm has-feature org.resurrectedremix.feature.PIXEL_ADAPTIVE)"
 echo "SELinux $(shell getenforce)"
 echo
+echo 'Adaptive Sound'
+shell pm path com.google.android.as
+shell dumpsys package com.google.android.as | grep -E 'versionCode=|versionName=|android.permission.(CAPTURE_MEDIA_OUTPUT|MODIFY_AUDIO_ROUTING|CAPTURE_AUDIO_OUTPUT|MODIFY_AUDIO_SETTINGS|RECORD_AUDIO|WRITE_SECURE_SETTINGS): granted=' | sort -u || :
+shell cmd package resolve-activity --brief --user 0 -n com.google.android.as/com.google.android.apps.miphone.aiai.adaptiveaudio.settings.ui.AdaptiveAudioSettingsActivity
+shell dumpsys activity services com.google.android.as | grep 'ServiceRecord.*AdaptiveAudioBackgroundService' | head -2 || :
+shell "logcat -d -b main -s AiAiAdaptiveAudio:I | grep -Ei 'calibrat|shouldRun|audio effect|EQ:|Mic avg:|Pb avg:|permissions missing' | tail -40"
+echo
 echo 'Adaptive Touch'
 shell pm path org.resurrectedremix.pixel.touch
 shell service check com.google.input.ITouchContextService/default
