@@ -4,6 +4,8 @@
 
 **Pixel Essentials adds 45 sounds and 21 vibration patterns to Resurrected Remix on Google Pixel devices.** Your current ringtone, notification sound and alarm stay selected. You can pick a new one whenever you like.
 
+On eligible Pixel phones, this test branch also lets Google’s [Clear Calling](#how-clear-calling-is-gated) appear under **Settings → Sound & vibration**.
+
 [View static banner](art/banner.png) · [Browse sounds](audio) · [Browse patterns](vibration)
 
 ## Where to find the new choices
@@ -22,25 +24,49 @@ This collection ships inside the ROM. There is no APK to install or ZIP to flash
 
 ## For RR maintainers
 
-The shared RR build includes both collections automatically for the 38 [listed Pixel codenames](Android.mk). The target must be `rr_<codename>`, the final device must match that codename and the product manufacturer must be Google. These checks control what gets packaged at build time. They do not authenticate hardware after boot.
+The shared RR build includes both collections automatically for the 38 [listed Pixel codenames](pixel-gate.mk). The target must be `rr_<codename>`, the final device must match that codename and the product manufacturer must be Google. These checks control what gets packaged at build time. They do not authenticate hardware after boot.
 
-### Integrate on rr-17.0
+### Pixel-only policy
 
-If you use the standard ResurrectedRemixOS manifest, the [local manifest](integration/pixel-essentials.xml) selects the [Pixel Essentials vendor branch](https://github.com/austineyoung2000/vendor_rr/tree/rr-17.0-pixel-essentials) and this repository. Start from a clean checkout. If you already override `vendor/rr`, use the manual option below instead.
+Every feature must pass [the shared Pixel gate](pixel-gate.mk) before it can install payloads or enable a Settings entry. Use the guarded section in Android.mk for new packages. For features selected by other repositories, include the same gate after product resolution and keep the feature disabled when Pixel Essentials is absent. A feature may narrow eligibility to a device subset. A build flag must never expand eligibility. Test a supported phone, a mismatched RR product, an unknown device and a non-Google manufacturer with the feature forced on.
+
+### How Clear Calling is gated
+
+This branch also lets Google's Device Connectivity Service show **Clear Calling** in **Settings → Sound & vibration** on eligible Pixel 7 and newer phones. It does not install Google's service or implement the audio processing. The menu depends on the installed Google packages and their own eligibility checks. Pixel 6 and older, tablets, other manufacturers and unknown targets retain RR's block.
+
+The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0-clear-calling/config/permissions/Android.mk) installs exactly one policy at `/product/etc/sysconfig/rr-clear-calling.xml`. The shared Pixel check runs first, followed by the [phone allowlist and feature flag](clear-calling.mk).
+
+| Build result | Policy installed | What Settings does |
+| --- | --- | --- |
+| Both checks pass and the flag is enabled (default) | [Enabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0-clear-calling/config/permissions/clear-calling-enabled.xml) declares `org.resurrectedremix.feature.PIXEL_CLEAR_CALLING` | Allows Google’s Clear Calling entry when the service publishes it |
+| Either check fails, the flag is off, or Pixel Essentials is absent | [Disabled XML](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0-clear-calling/config/permissions/clear-calling-disabled.xml) disables `CcaSettingsActivity` | Keeps RR’s suppression in place |
+
+[RR Settings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0-clear-calling/src/com/android/settings/dashboard/DashboardFragment.java#L373-L394) checks the package, activity and feature declaration before allowing the exception. The Google service (`com.google.android.apps.pixel.dcservice`) may still be installed on other devices for features such as Pixel Buds. Its presence alone does not enable Clear Calling.
+
+### Test Clear Calling on rr-17.0-clear-calling
+
+The [local manifest](integration/pixel-essentials.xml) selects the matching test branches of vendor/rr, packages/apps/Settings and Pixel Essentials. Check for local edits and existing overrides for these paths before syncing. It also pins frameworks/base to rr-17.0-color-presets because Settings uses those APIs. Keep your existing device, kernel and GMS projects. If using custom overrides, match the four revisions there instead.
 
 ```sh
 mkdir -p .repo/local_manifests
-curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0/integration/pixel-essentials.xml \
+curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0-clear-calling/integration/pixel-essentials.xml \
   -o .repo/local_manifests/pixel-essentials.xml
-repo sync vendor/rr vendor/pixel-essentials
+repo sync vendor/rr vendor/pixel-essentials packages/apps/Settings frameworks/base
+python3 vendor/pixel-essentials/tests/clear_calling.py
 python3 vendor/pixel-essentials/tests/verify.py
 ```
 
-For a custom vendor tree, sync this project to `vendor/pixel-essentials` and add one line to `vendor/rr/config/common.mk` after your optional product overrides.
+The [Clear Calling allowlist](clear-calling.mk) is enabled by default on matching Google RR products. To opt out, set `TARGET_SUPPORTS_PIXEL_CLEAR_CALLING := false` in your device BoardConfig. Setting it to true cannot bypass the allowlist. The audio and vibration options are independent.
 
-```makefile
-$(call inherit-product-if-exists, vendor/pixel-essentials/product.mk)
+After flashing, check the policy and Google package from your computer.
+
+```sh
+adb shell pm has-feature org.resurrectedremix.feature.PIXEL_CLEAR_CALLING
+adb shell pm path com.google.android.apps.pixel.dcservice
+adb shell dumpsys package com.google.android.apps.pixel.dcservice | grep -i CcaSettingsActivity
 ```
+
+Expect the feature to report true on eligible builds. If the Google package is missing, this branch cannot supply the menu. Check the toggle after reboot. Compare the same phone call with the remote caller near steady background noise, first with the setting off and then on. Check whether the listener on the Pixel hears less noise while speech stays clear. Report the device, build, call type and result separately from menu visibility.
 
 No per-device edits are needed. To omit a collection, set its flag before inheriting the RR common configuration. Both default to enabled for eligible Pixels.
 
@@ -66,5 +92,10 @@ adb shell 'cmd overlay list android | grep com.resurrectedremix.pixel.essentials
 ```
 
 A fully enabled Pixel build should report 45 and 21, with the overlay enabled. Preview a sound and a pattern in the picker before release. When reporting issues, include the device codename, RR build, picker name and the affected file.
+
+## Clear Calling integration credits
+
+- Author — [Austin Young (EliteDarkKaiser)](https://github.com/austineyoung2000)
+- Co-author — [James (Jrcable1)](https://github.com/Jrcable1)
 
 [Asset credits and provenance](NOTICE.md) · [SHA-256 checksums](SHA256SUMS)
