@@ -22,7 +22,7 @@ def rejected(root, reason):
         raise AssertionError(reason)
 
 
-for device in ("mustang", "blazer", "frankel"):
+for device in ("mustang", "blazer", "frankel", "husky", "shiba", "akita"):
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         base = out / "obj/PACKAGING/target_files_intermediates"
@@ -36,7 +36,7 @@ for device in ("mustang", "blazer", "frankel"):
         stamp = root.with_suffix(".zip.list")
         stamp.touch()
         assert select(device, out) == root
-        checker["IMAGES"][device] = (hashlib.sha256(b"test").hexdigest(),)
+        checker["IMAGES"][checker["reference"](device)] = (hashlib.sha256(b"test").hexdigest(),)
         rejected(root, "Missing rr-google")
         runtime.write_bytes(b"other")
         rejected(root, "Unexpected runtime")

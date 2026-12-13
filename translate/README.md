@@ -1,8 +1,8 @@
 # Google Live Translate on RR 17
 
-This branch tests translated chat text and translated Live Captions. On Mustang, Blazer and Frankel the product overlay supplies only Android's `config_defaultTranslationService`. It points to the Google service already in Android System Intelligence (ASI). Laguna's PixelConfigOverlayCommon keeps ownership of the system captions manager. No changes to GMS, carrier settings, IMS, dialer selection, content capture policy, permissions or Google APKs are included. Voice translation in calls and dubbed media audio are outside this test.
+This branch tests translated chat text and translated Live Captions. On the Pixel 8 series and Muzel the product overlay supplies only Android's `config_defaultTranslationService`. It points to the Google service already in Android System Intelligence (ASI). The device tree’s PixelConfigOverlayCommon keeps ownership of the system captions manager. No changes to GMS, carrier settings, IMS, dialer selection, content capture policy, permissions or Google APKs are included. Voice translation in calls and dubbed media audio are outside this test.
 
-The Pixel Essentials RR product and Google device checks apply. These three phones default on. Set `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE := false` before RR product inheritance to opt out. Other listed Pixel 6 and newer phone trees require explicit opt-in with `true` and compatible providers. Keep the existing Google apps supplied by the device vendor.
+The Pixel Essentials RR product and Google device checks apply. Pixel 8, 8 Pro, 8a, mustang, blazer and frankel default on. Set `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE := false` before RR product inheritance to opt out. Other listed Pixel 6 and newer phone trees require explicit opt-in with `true` and compatible providers. Keep the existing Google apps supplied by the device vendor.
 
 ## Reproduce the stock comparison
 
@@ -29,8 +29,8 @@ If packaging skipped that directory, use `"$(get_build_var PRODUCT_OUT)/product"
 
 - Mustang stock product inspection passed. Both providers, Settings actions and product permission entries were present.
 - Compiled the RR resource against the stock framework. A fixture using the compiled Laguna caption overlay, RR translation overlay, stock ASI, Private Compute Services and permission XML passed. Adding a second ASI base APK or a different translation service failed as expected.
-- Product selection passed 279 cases, including the three Muzel product prefixes, opt-out and unsupported devices.
-- Full RR builds with local GMS and generated vendor files, language downloads and actual translation are pending for all three devices.
+- Product selection passed 428 cases. See [Pixel 8 tests](../tests/PIXEL_8.md) for the Husky provider comparison.
+- Full RR builds with local GMS and generated vendor files, language downloads and actual translation are pending for all six devices.
 
 ## After flashing
 
@@ -45,16 +45,16 @@ Google references are [Live Translate](https://support.google.com/pixelphone/ans
 
 ## Pixel Essentials build flags
 
-Use `test-branch` for Pixel Essentials, Settings and frameworks/base together on this test build. Keep vendor/rr and Muzel on `rr-17.0`. All switches below are optional. Set product flags before inheriting the RR common product and board flags in BoardConfig.mk. No flag bypasses the RR Google Pixel gate.
+See [build integration](../README.md#build-integration) for stable and development branches. Set product flags before inheriting the RR common product and board flags in `BoardConfig.mk`. Device restrictions apply to every flag.
 
 | Flag | Location | Default and scope |
 | --- | --- | --- |
 | `TARGET_ENABLE_RR_PIXEL_AUDIO` | Product | On for eligible Pixels. Bundled sounds only. |
 | `TARGET_ENABLE_RR_PIXEL_HAPTICS` | Product | On for eligible Pixels. Vibration pattern collection only. |
-| `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | On for mustang, blazer and frankel. Adaptive Sound, Touch and Vibration share this flag. Vibration also needs the matching local archive. |
-| `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for mustang, blazer and frankel. Other listed Pixel 6+ phones require explicit `true` and compatible Google providers. Chat and caption translation only. |
+| `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | All RR Pixels. Sound and Touch require compatible Google services. Vibration requires a staged archive, VICE and the vibrator service. |
+| `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for shiba, husky, akita, mustang, blazer and frankel. Other listed Pixel 6+ phones require explicit `true` and compatible Google providers. Chat and caption translation only. |
 | `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for listed Pixel phones. The three user preferences are off by default. |
-| `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | On for the ten listed Pixel 5–9 phones with PowerShare. Set to `false` to opt out. |
+| `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | Excluded on the Pixel 10 and 11 families. Other RR Pixels require a working PowerShare service. Set to `false` to opt out. |
 | `TARGET_SUPPORTS_PIXEL_SMART_5G` | Board | On for listed 5G Pixel phones. Per-SIM Smart 5G defaults off. |
 | `TARGET_SUPPORTS_PIXEL_CLEAR_CALLING` | Board | On for listed Pixel 7+ phones with Google's service. |
 

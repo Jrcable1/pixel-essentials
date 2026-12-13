@@ -111,10 +111,13 @@ public final class PixelHaptics extends Application {
 
     private static void verify() throws Exception {
         String expected = switch (Build.DEVICE) {
-            case "mustang" -> "d64d6160c715bdc606fb9136167243c7ed82b99b23a65d81e8fea0888ff8e82e";
+            // Other test targets use the same pinned reference after the Pixel feature check.
+            default -> "d64d6160c715bdc606fb9136167243c7ed82b99b23a65d81e8fea0888ff8e82e";
+            case "shiba" -> "d5c855606e3301e7b1dab85bbfcb09fb2d9fa247f3cb6ec75fcd3b2fe84c2e09";
+            case "akita" -> "ff72378eea0351fd427ee7c25f0148db2a1af8f28c7cd819e32f9a9b7f52521c";
+            case "husky" -> "a6f4bfe17dd9f5254cf385045b4355e1dcb6f6a6418cd504d43cdedc0649f112";
             case "blazer" -> "f7e9f3eb0e49d0af0e8c589fef6110b7958301e5f2bb5cbbfb3bc91f01e3312f";
             case "frankel" -> "6ed901025b5d03fbb140c5c9ce51d753cf5be317c5221bd8da847aea7ddb9b79";
-            default -> throw new SecurityException("Unsupported device");
         };
         MessageDigest sha = MessageDigest.getInstance("SHA-256");
         try (FileInputStream in = new FileInputStream(PATH)) {

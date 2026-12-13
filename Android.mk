@@ -29,8 +29,7 @@ endef
 include $(LOCAL_PATH)/assets.mk
 rr_pe_haptics += RRPixelEssentialsVibrationOverlay
 
-# Muzel phones only. The client also checks the live v8 interface hash.
-ifneq ($(filter mustang blazer frankel,$(TARGET_DEVICE)),)
+# All RR Pixels may test the clients. Touch verifies the live Google interface.
 ifneq ($(TARGET_ENABLE_RR_PIXEL_ADAPTIVE),false)
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelAdaptiveFeature
@@ -55,15 +54,14 @@ else
 $(warning RR: Adaptive Vibration omitted. To include it before building, run python3 $(LOCAL_PATH)/haptics/check-build.py $(TARGET_DEVICE) --ensure)
 endif
 endif
-endif
 
 # Live Translate for text and captions. No dialer or media audio dependencies.
-# Muzel already supplies the Google platform apps. Other eligible trees must opt in.
+# Pixel 8 family and Muzel default on. Other eligible trees must opt in.
 ifneq ($(filter oriole raven bluejay panther cheetah lynx felix shiba husky akita \
     tokay caiman komodo comet tegu frankel blazer mustang rango stallion \
     cubs grizzly kodiak yogi,$(TARGET_DEVICE)),)
 ifneq ($(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE),false)
-ifneq ($(filter mustang blazer frankel,$(TARGET_DEVICE))$(filter true,$(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE)),)
+ifneq ($(filter shiba husky akita mustang blazer frankel,$(TARGET_DEVICE))$(filter true,$(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE)),)
 rr_pe_translate := RRPixelLiveTranslateOverlay
 endif
 endif
@@ -83,10 +81,10 @@ rr_pe_indicators := RRPixelIndicatorsFeature
 endif
 endif
 
-# Qi reception alone does not imply reverse wireless charging.
+# Exclude Pixel 10 and 11 families. Elsewhere, SystemUI requires a working PowerShare HAL.
 TARGET_SUPPORTS_PIXEL_BATTERY_SHARE ?= true
 ifeq ($(TARGET_SUPPORTS_PIXEL_BATTERY_SHARE),true)
-ifneq ($(filter redfin oriole raven panther cheetah shiba husky tokay caiman komodo,$(TARGET_DEVICE)),)
+ifeq ($(filter frankel blazer mustang rango stallion cubs grizzly kodiak yogi,$(TARGET_DEVICE)),)
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelBatteryShareFeature
 LOCAL_MODULE_CLASS := ETC

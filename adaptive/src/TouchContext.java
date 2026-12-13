@@ -22,7 +22,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.Display;
 
-/** Supplies context to Muzel's Google input service. No touch algorithm runs here. */
+/** Supplies context to the Google input service. No touch algorithm runs here. */
 public final class TouchContext extends Application implements DisplayManager.DisplayListener {
     static final String KEY = "adaptive_touch_sensitivity_enabled";
     private static final String MANUAL = "touch_sensitivity_enabled";

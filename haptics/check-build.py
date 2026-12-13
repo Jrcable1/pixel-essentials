@@ -7,7 +7,7 @@ import subprocess
 import sys
 from zipfile import ZipFile, BadZipFile, Path as ZipPath
 
-from prepare import IMAGES, ROOT, verify
+from prepare import IMAGES, PIXELS, ROOT, reference, verify
 
 
 def check_contents(device, root):
@@ -17,7 +17,7 @@ def check_contents(device, root):
             break
     else:
         raise SystemExit("Missing rr-google-haptics.zip in target files")
-    if hashlib.sha256(runtime.read_bytes()).hexdigest() != IMAGES[device][-1]:
+    if hashlib.sha256(runtime.read_bytes()).hexdigest() != IMAGES[reference(device)][-1]:
         raise SystemExit(f"Unexpected runtime for {device} in target files")
     host = root / prefix / "app/RRPixelHaptics/RRPixelHaptics.apk"
     if not host.is_file():
@@ -58,7 +58,7 @@ def select_target_files(device, product_out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("device", choices=IMAGES)
+    parser.add_argument("device", choices=PIXELS)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--ensure", action="store_true", help="Download only if missing")
     mode.add_argument("--product-out", type=Path, help="Locate RR target files under PRODUCT_OUT")
@@ -70,8 +70,8 @@ def main():
         if not runtime.exists():
             subprocess.run([sys.executable, str(ROOT / "prepare.py"), device, "--download"],
                            check=True)
-        verify(runtime, IMAGES[device][-1])
-        print(f"Verified staged firmware for {device}")
+        verify(runtime, IMAGES[reference(device)][-1])
+        print(f"Verified staged {reference(device)} reference for {device}")
         return
     target = args.target_files or select_target_files(device, args.product_out)
     print(f"Checking {target}", flush=True)

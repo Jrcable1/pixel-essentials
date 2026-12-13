@@ -1,0 +1,6 @@
+# Google adaptive haptics controller hosted by RR under its own app UID.
+type rr_pixel_haptics_app, domain, coredomain;
+app_domain(rr_pixel_haptics_app)
+binder_use(rr_pixel_haptics_app)
+allow rr_pixel_haptics_app app_api_service:service_manager find;
+allow rr_pixel_haptics_app fwk_vibrator_control_service:service_manager find;

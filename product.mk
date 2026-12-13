@@ -13,6 +13,15 @@ PRODUCT_PACKAGES += RRPixelEssentialsIndicators
 endif
 ifneq ($(TARGET_ENABLE_RR_PIXEL_ADAPTIVE),false)
 PRODUCT_PACKAGES += RRPixelEssentialsAdaptive
+# Muzel already provides this domain in its BoardConfig. Only include the
+# shared policy for other RR products with a locally staged runtime.
+ifneq ($(filter rr_%,$(TARGET_PRODUCT)),)
+ifeq ($(filter rr_mustang rr_blazer rr_frankel,$(TARGET_PRODUCT)),)
+ifneq ($(wildcard vendor/pixel-essentials/haptics/local/$(patsubst rr_%,%,$(TARGET_PRODUCT))/google-haptics.zip),)
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/pixel-essentials/haptics/sepolicy
+endif
+endif
+endif
 endif
 ifneq ($(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE),false)
 PRODUCT_PACKAGES += RRPixelEssentialsLiveTranslate

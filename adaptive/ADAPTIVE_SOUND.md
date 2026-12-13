@@ -1,6 +1,6 @@
 # Adaptive Sound on Resurrected Remix 17
 
-**Mustang passed the live calibration test.** Google Android System Intelligence (AiAi) enabled the audio effect, sampled microphone and playback levels, and updated equalizer gains while music played through the built-in speakers. The same integration targets blazer and frankel. Both still need hardware tests.
+**Mustang passed the live calibration test.** Google Android System Intelligence (AiAi) enabled the audio effect, sampled microphone and playback levels, and updated equalizer gains while music played through the built-in speakers. Other RR Pixels need hardware tests. See the [Pixel 8 validation record](../tests/PIXEL_8.md).
 
 ## Evidence from Mustang
 
@@ -32,8 +32,8 @@ The final cycle was still in progress. The capture does not establish final conv
 
 ## How RR connects to Google
 
-- [Pixel Essentials build selection](../Android.mk) checks [the shared Pixel gate](../pixel-gate.mk), the three Muzel codenames and `TARGET_ENABLE_RR_PIXEL_ADAPTIVE`. Each [Muzel product](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) already includes the presigned AiAi APK. Sound needs no separately staged vibration archive.
-- [SoundSettings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/notification/SoundSettings.java) checks Google's injected tile when building the dashboard. [PixelAdaptive](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/PixelAdaptive.java) requires the Pixel Essentials marker `org.resurrectedremix.feature.PIXEL_ADAPTIVE` for both entry paths. It keeps the original Google tile when present. On refresh and resume it can supply a fallback only for an available, exported system activity that Settings can open.
+- [Pixel Essentials build selection](../Android.mk) checks [the shared Pixel gate](../pixel-gate.mk) and `TARGET_ENABLE_RR_PIXEL_ADAPTIVE`. Each [Muzel product](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) already includes the presigned AiAi APK. Sound needs no separately staged vibration archive.
+- [SoundSettings](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/notification/SoundSettings.java) leaves Google's injected tile under normal RR dashboard rules. Only the [PixelAdaptive fallback](https://github.com/austineyoung2000/packages_apps_Settings/blob/rr-17.0/src/com/android/settings/PixelAdaptive.java) requires `org.resurrectedremix.feature.PIXEL_ADAPTIVE`. On refresh and resume, it adds an entry only if the tile is absent and Settings can open the exported system activity.
 - AiAi owns the switch, playback monitoring, calibration, and equalizer. RR does not force an app component on, write Google's preferences, grant extra permissions, or add a second audio processor.
 
 ## Reference for the next firmware release
@@ -84,7 +84,7 @@ python3 vendor/pixel-essentials/tests/verify.py device/google/muzel
 sh vendor/pixel-essentials/tests/adaptive-device.sh
 ```
 
-Check the grants for `CAPTURE_MEDIA_OUTPUT`, `MODIFY_AUDIO_ROUTING`, `CAPTURE_AUDIO_OUTPUT`, `MODIFY_AUDIO_SETTINGS`, `RECORD_AUDIO` and `WRITE_SECURE_SETTINGS`. All six are Android permissions. Check for exactly one entry under **Settings → Sound & vibration**. On an unsupported product or with the marker absent, verify that neither the injected Adaptive Sound tile nor the RR fallback appears.
+Check the grants for `CAPTURE_MEDIA_OUTPUT`, `MODIFY_AUDIO_ROUTING`, `CAPTURE_AUDIO_OUTPUT`, `MODIFY_AUDIO_SETTINGS`, `RECORD_AUDIO` and `WRITE_SECURE_SETTINGS`. All six are Android permissions. With the marker and a usable Google activity, verify exactly one entry under **Settings → Sound & vibration**. Without the marker, compare against unmodified RR with the same Google apps. An existing Google tile must remain visible. If Google supplies no tile, RR must add none.
 
 Disconnect external audio devices. Play the same track through the phone speakers at a comfortable midrange volume. Keep position and volume fixed for the off/on comparison. In Termux with root, run this once with the switch off, then once with it on. Keep music playing. The command samples for 20 seconds and stops automatically.
 

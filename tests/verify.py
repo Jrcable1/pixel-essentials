@@ -41,13 +41,13 @@ cubs grizzly kodiak yogi""".split()
 assert len(set(devices)) == 38
 lte_or_tablet = set("sailfish marlin walleye taimen blueline crosshatch sargo bonito "
                     "flame coral sunfish tangorpro".split())
-muzel_phones = {"mustang", "blazer", "frankel"}
+translate_defaults = {"shiba", "husky", "akita", "mustang", "blazer", "frankel"}
 translate_phones = set("""oriole raven bluejay panther cheetah lynx felix shiba husky akita
 tokay caiman komodo comet tegu frankel blazer mustang rango stallion cubs grizzly kodiak yogi""".split())
 marker = "permissions/rr-pixel-smart-5g.xml"
 assert ET.parse(marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_SMART_5G"
 share_marker = "permissions/rr-pixel-battery-share.xml"
-share_devices = set("redfin oriole raven panther cheetah shiba husky tokay caiman komodo".split())
+share_devices = set(devices) - set("frankel blazer mustang rango stallion cubs grizzly kodiak yogi".split())
 assert share_devices <= set(devices)
 assert ET.parse(share_marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_BATTERY_SHARE"
 with tempfile.TemporaryDirectory() as td:
@@ -121,9 +121,9 @@ all:
         wanted = []
         if allowed:
             if device in translate_phones and (translate == "true" or
-                    (translate is None and device in muzel_phones)):
+                    (translate is None and device in translate_defaults)):
                 wanted.append("RRPixelLiveTranslateOverlay")
-            if device in muzel_phones and adaptive:
+            if adaptive:
                 wanted.extend(["RRPixelTouchContext",
                     "permissions/rr-pixel-adaptive.xml=product/etc/permissions/rr-pixel-adaptive.xml"])
                 archive = f"haptics/local/{device}/google-haptics.zip"
@@ -156,12 +156,12 @@ all:
         check(device, product="aosp_"+device, allowed=False, translate="true")
     for d in ("", "cheeseburger", "beyond1lte", "mustang_extra", "muzel", "ranzel", "generic"):
         check(d, allowed=False, translate="true")
-    for phone in ("mustang", "blazer", "frankel"):
+    for phone in devices:
         check(phone, adaptive=False)
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 393 product cases including Battery Share, Live Translate and indicators.")
+print("Verified 66 files, 21 mappings, 38 Pixel targets and 428 product cases including Battery Share, Live Translate and indicators.")
 
 # Keep the device-tree flag reference synchronized across feature guides.
 reference = "## Pixel Essentials build flags"

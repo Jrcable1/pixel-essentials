@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the original Mustang reference or the Muzel touch stack."""
+"""Check reference Google touch stacks including Husky and Muzel."""
 import argparse
 import hashlib
 import re
@@ -15,9 +15,9 @@ project = Path(__file__).resolve().parents[1]
 source = (project / "adaptive/src/TouchContext.java").read_text()
 props = (stock / "vendor/build.prop").read_text()
 fingerprint = re.search(
-    r"^ro.vendor.build.fingerprint=google/(mustang|blazer|frankel)/\1:17/([^/]+)/",
+    r"^ro.vendor.build.fingerprint=google/(mustang|blazer|frankel|husky)/\1:17/([^/]+)/",
     props, re.MULTILINE)
-assert fingerprint, "Expected an Android 17 Muzel vendor image"
+assert fingerprint, "Expected an Android 17 reference vendor image"
 device, build = fingerprint.groups()
 reference = (device, build) == ("mustang", "CP2A.260805.005")
 assert reference or (build == "CP3A.261005.005"), (device, build)
@@ -48,6 +48,7 @@ def apk(folder, name, sha, *symbols):
 
 
 system_ui_hashes = {
+    "husky": "065e80384cf078fe6760991bc4724b70538d801410caa16afbde50f679c344cb",
     "mustang": "9c1cc644cc32e0742d09acdccf6d751e78b135b666f7e640cb6b4fc33da5496d",
     "blazer": "d626069f146882d78af2133a7f91f3fad11a428ff7be288d3f1c5eb5effe50d6",
     "frankel": "bbaa1ebe7e7a199b0d122b219fa352b8e1f14ff44d14b7210f7ec2af181ee40d",

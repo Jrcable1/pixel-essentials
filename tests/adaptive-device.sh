@@ -5,10 +5,7 @@ set -eu
 adb_bin=${ADB:-adb}
 shell() { "$adb_bin" shell "$@" | tr -d '\r'; }
 device=$(shell getprop ro.product.device)
-case "$device" in
-    mustang|blazer|frankel) ;;
-    *) echo "Expected mustang, blazer or frankel, got $device" >&2; exit 2 ;;
-esac
+echo "Device $device"
 echo "Build $(shell getprop ro.build.fingerprint)"
 echo "Pixel Essentials adaptive marker $(shell pm has-feature org.resurrectedremix.feature.PIXEL_ADAPTIVE)"
 echo "SELinux $(shell getenforce)"
