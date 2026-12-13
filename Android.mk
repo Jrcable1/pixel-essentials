@@ -6,6 +6,7 @@ rr_pe_audio :=
 rr_pe_haptics :=
 rr_pe_smart_5g :=
 rr_pe_adaptive :=
+rr_pe_translate :=
 
 # All hardware-specific packages belong inside this gate.
 ifeq ($(rr_pe_eligible),true)
@@ -54,6 +55,18 @@ endif
 endif
 endif
 
+# Live Translate for text and captions. No dialer or media audio dependencies.
+# Muzel already supplies the Google platform apps. Other eligible trees must opt in.
+ifneq ($(filter oriole raven bluejay panther cheetah lynx felix shiba husky akita \
+    tokay caiman komodo comet tegu frankel blazer mustang rango stallion \
+    cubs grizzly kodiak yogi,$(TARGET_DEVICE)),)
+ifneq ($(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE),false)
+ifneq ($(filter mustang blazer frankel,$(TARGET_DEVICE))$(filter true,$(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE)),)
+rr_pe_translate := RRPixelLiveTranslateOverlay
+endif
+endif
+endif
+
 # Only 5G-capable Pixel phone families. Settings also checks the SIM and modem.
 TARGET_SUPPORTS_PIXEL_SMART_5G ?= true
 ifeq ($(TARGET_SUPPORTS_PIXEL_SMART_5G),true)
@@ -90,10 +103,16 @@ LOCAL_REQUIRED_MODULES := $(rr_pe_smart_5g)
 include $(BUILD_PHONY_PACKAGE)
 
 include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsLiveTranslate
+LOCAL_REQUIRED_MODULES := $(rr_pe_translate)
+include $(BUILD_PHONY_PACKAGE)
+
+include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelEssentialsAdaptive
 LOCAL_REQUIRED_MODULES := $(rr_pe_adaptive)
 include $(BUILD_PHONY_PACKAGE)
 rr_pe_adaptive :=
+rr_pe_translate :=
 rr_pe_smart_5g :=
 rr_pe_install :=
 rr_pe_eligible :=

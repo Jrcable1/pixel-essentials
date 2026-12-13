@@ -40,6 +40,9 @@ cubs grizzly kodiak yogi""".split()
 assert len(set(devices)) == 38
 lte_or_tablet = set("sailfish marlin walleye taimen blueline crosshatch sargo bonito "
                     "flame coral sunfish tangorpro".split())
+muzel_phones = {"mustang", "blazer", "frankel"}
+translate_phones = set("""oriole raven bluejay panther cheetah lynx felix shiba husky akita
+tokay caiman komodo comet tegu frankel blazer mustang rango stallion cubs grizzly kodiak yogi""".split())
 marker = "permissions/rr-pixel-smart-5g.xml"
 assert ET.parse(marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_SMART_5G"
 with tempfile.TemporaryDirectory() as td:
@@ -74,6 +77,8 @@ all:
             apps = (muzel / phone / "proprietary-files.txt").read_text().splitlines()
             aiai = "DevicePersonalizationAiAiPrebuiltPixel2025"
             assert f"product/priv-app/{aiai}/{aiai}.apk;PRESIGNED" in apps, phone
+            pcs = "DeviceIntelligenceNetworkPrebuiltAstrea"
+            assert f"product/priv-app/{pcs}/{pcs}.apk;PRESIGNED" in apps, phone
             prefix, sep, _ = product_file.partition("$(call inherit-product, vendor/rr/config/common_full_phone.mk)")
             assert sep and "TARGET_ENABLE_RR_PIXEL_ADAPTIVE := true" in prefix.splitlines(), phone
             for flag in ("true", "false"):
@@ -83,6 +88,7 @@ all:
                     ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE=" + phone,
                      "TARGET_PRODUCT=rr_" + phone, "PRODUCT_MANUFACTURER=Google"],
                     input=block + harness, text=True)
+                assert "RRPixelLiveTranslateOverlay" in result, phone
                 enabled = flag == "true" and Path(f"haptics/local/{phone}/google-haptics.zip").is_file()
                 assert ("RRPixelHaptics" in result) == enabled, phone
                 assert ("rr-google-haptics.zip" in result) == enabled, phone
@@ -90,10 +96,12 @@ all:
                 assert ("rr-pixel-adaptive.xml" in result) == (flag == "true"), phone
         print("Verified all three Muzel product prefixes with adaptive features on and off.")
 
-    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True):
+    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None):
         command = ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE="+device,
                    "PRODUCT_MANUFACTURER="+manufacturer, "TARGET_PRODUCT="+(product or "rr_"+device)]
         command.append("TARGET_ENABLE_RR_PIXEL_ADAPTIVE=" + ("true" if adaptive else "false"))
+        if translate is not None:
+            command.append("TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE=" + translate)
         if smart is not None:
             command.append("TARGET_SUPPORTS_PIXEL_SMART_5G=" + smart)
         if not audio:
@@ -103,7 +111,10 @@ all:
         actual = subprocess.check_output(command, input=harness, text=True).split()
         wanted = []
         if allowed:
-            if device in {"mustang", "blazer", "frankel"} and adaptive:
+            if device in translate_phones and (translate == "true" or
+                    (translate is None and device in muzel_phones)):
+                wanted.append("RRPixelLiveTranslateOverlay")
+            if device in muzel_phones and adaptive:
                 wanted.extend(["RRPixelTouchContext",
                     "permissions/rr-pixel-adaptive.xml=product/etc/permissions/rr-pixel-adaptive.xml"])
                 archive = f"haptics/local/{device}/google-haptics.zip"
@@ -122,14 +133,16 @@ all:
     for device in devices:
         check(device)
         check(device, smart="false")
-        check(device, "OnePlus", allowed=False, smart="true")
-        check(device, "samsung", allowed=False, smart="true")
-        check(device, product="aosp_"+device, allowed=False)
+        check(device, translate="false")
+        check(device, translate="true")
+        check(device, "OnePlus", allowed=False, smart="true", translate="true")
+        check(device, "samsung", allowed=False, smart="true", translate="true")
+        check(device, product="aosp_"+device, allowed=False, translate="true")
     for d in ("", "cheeseburger", "beyond1lte", "mustang_extra", "muzel", "ranzel", "generic"):
-        check(d, allowed=False)
+        check(d, allowed=False, translate="true")
     for phone in ("mustang", "blazer", "frankel"):
         check(phone, adaptive=False)
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 203 product cases including Smart 5G and Adaptive.")
+print("Verified 66 files, 21 mappings, 38 Pixel targets and 279 product cases including Live Translate.")

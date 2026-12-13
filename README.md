@@ -2,6 +2,8 @@
 
 # Pixel Essentials
 
+**[Live Translate](translate/README.md)** tests Google chat and caption translation on Mustang, Blazer and Frankel. On-device verification is pending.
+
 **[Adaptive Sound](adaptive/ADAPTIVE_SOUND.md)** opens Google's speaker calibration settings on supported Muzel builds. See the Mustang test results and release verification procedure for maintainers.
 
 **[Adaptive Touch](adaptive/README.md)** uses the Google touch service on mustang, blazer and frankel. It works independently of the optional vibration archive.

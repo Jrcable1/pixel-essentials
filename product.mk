@@ -11,3 +11,6 @@ PRODUCT_PACKAGES += RRPixelEssentialsSmart5g
 ifneq ($(TARGET_ENABLE_RR_PIXEL_ADAPTIVE),false)
 PRODUCT_PACKAGES += RRPixelEssentialsAdaptive
 endif
+ifneq ($(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE),false)
+PRODUCT_PACKAGES += RRPixelEssentialsLiveTranslate
+endif
