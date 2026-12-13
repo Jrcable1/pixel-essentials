@@ -2,6 +2,7 @@
 LOCAL_PATH := $(call my-dir)
 
 include $(LOCAL_PATH)/pixel-gate.mk
+rr_pe_network :=
 rr_pe_indicators :=
 rr_pe_audio :=
 rr_pe_haptics :=
@@ -67,6 +68,20 @@ endif
 endif
 endif
 
+ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
+ifneq ($(TARGET_DEVICE),tangorpro)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelNetworkFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-network.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-network.xml
+include $(BUILD_PREBUILT)
+rr_pe_network := RRPixelNetworkFeature
+endif
+endif
+
 ifneq ($(TARGET_ENABLE_RR_PIXEL_INDICATORS),false)
 ifneq ($(TARGET_DEVICE),tangorpro)
 include $(CLEAR_VARS)
@@ -116,6 +131,12 @@ endif
 endif
 
 endif
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsNetwork
+LOCAL_REQUIRED_MODULES := $(rr_pe_network)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_network :=
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelEssentialsIndicators

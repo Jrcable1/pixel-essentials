@@ -101,10 +101,11 @@ all:
                 assert ("rr-pixel-adaptive.xml" in result) == (flag == "true"), phone
         print("Verified all three Muzel product prefixes with adaptive features on and off.")
 
-    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True, share=None):
+    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True, share=None, network=True):
         command = ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE="+device,
                    "PRODUCT_MANUFACTURER="+manufacturer, "TARGET_PRODUCT="+(product or "rr_"+device)]
         command.append("TARGET_ENABLE_RR_PIXEL_ADAPTIVE=" + ("true" if adaptive else "false"))
+        command.append("TARGET_ENABLE_RR_PIXEL_NETWORK=" + ("true" if network else "false"))
         if not indicators:
             command.append("TARGET_ENABLE_RR_PIXEL_INDICATORS=false")
         if translate is not None:
@@ -129,6 +130,8 @@ all:
                 archive = f"haptics/local/{device}/google-haptics.zip"
                 if Path(archive).is_file():
                     wanted.extend(["RRPixelHaptics", archive + "=system_ext/etc/rr-google-haptics.zip"])
+            if network and device != "tangorpro":
+                wanted.append("permissions/rr-pixel-network.xml=product/etc/permissions/rr-pixel-network.xml")
             if indicators and device != "tangorpro":
                 wanted.append("permissions/rr-pixel-indicators.xml=product/etc/permissions/rr-pixel-indicators.xml")
             if share != "false" and device in share_devices:
@@ -145,6 +148,7 @@ all:
         assert sorted(actual) == sorted(wanted), (device, manufacturer, product, actual)
     for device in devices:
         check(device)
+        check(device, network=False)
         check(device, indicators=False)
         check(device, share="false")
         check(device, share="true")
@@ -161,7 +165,7 @@ all:
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 428 product cases including Battery Share, Live Translate and indicators.")
+print("Verified 66 files, 21 mappings, 38 Pixel targets and 466 product cases including Battery Share, Live Translate and indicators.")
 
 # Keep the device-tree flag reference synchronized across feature guides.
 reference = "## Pixel Essentials build flags"

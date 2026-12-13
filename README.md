@@ -16,6 +16,7 @@ Pixel Essentials integrates Google Pixel features into **Resurrected Remix 17**.
 | [Live Translate](translate/README.md) | Supports translation in chat apps and Live Captions through Google’s installed providers. Call translation and media dubbing are outside this integration. |
 | [Clear Calling](MAINTAINERS.md#clear-calling) | Allows Google’s Device Connectivity Service to show its control on eligible Pixel 7 and newer phones. |
 | [Smart 5G](MAINTAINERS.md#smart-5g) | Limits 5G use to save power without changing the preferred network type. Off by default for each SIM. |
+| [Advanced network settings](NETWORK.md) | Live cellular and IMS status by SIM, with temporary carrier policy controls on debug builds. |
 | [Network indicators](indicators/README.md) | Optional VoLTE, VoWiFi and LTE+ status bar icons. All three start off. The switches leave carrier provisioning and calling settings unchanged. |
 | [Battery Share](MAINTAINERS.md#battery-share) | Reverse wireless charging with a configurable cutoff. Requires a working PowerShare service. Pixel 10 and 11 families are excluded. |
 
@@ -38,7 +39,7 @@ Use matching revisions of Pixel Essentials, [Settings](https://github.com/austin
 | Build | Pixel Essentials, Settings and frameworks/base | [vendor/rr](https://github.com/austineyoung2000/vendor_rr) |
 | --- | --- | --- |
 | Stable | `rr-17.0` | `rr-17.0` |
-| Development | `test-branch` | `rr-17.0` |
+| Development | `test-branch` | `test-branch` |
 
 The [included manifest](integration/pixel-essentials.xml) tracks **development**. See the [maintainer guide](MAINTAINERS.md#source-setup) for stable and development setup.
 
@@ -54,6 +55,7 @@ Set product flags before inheriting the RR common product. Set board flags in `B
 | `TARGET_ENABLE_RR_PIXEL_HAPTICS` | Product | On. Bundled vibration patterns only. |
 | `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | On. Sound, Touch and Vibration each require their own dependencies. |
 | `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for `shiba`, `husky`, `akita`, `mustang`, `blazer` and `frankel`. Other [eligible Pixel 6 and newer phones](Android.mk) require `true`. |
+| `TARGET_ENABLE_RR_PIXEL_NETWORK` | Product | On for Pixel phones. Temporary carrier policy tests require a debuggable build. |
 | `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for eligible Pixel phones. |
 | `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | On for eligible phones outside the Pixel 10 and 11 families. Requires PowerShare. |
 | `TARGET_SUPPORTS_PIXEL_SMART_5G` | Board | On for [listed 5G phones](Android.mk). Requires a compatible modem and SIM. |
