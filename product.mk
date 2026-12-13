@@ -17,3 +17,4 @@ endif
 ifneq ($(TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE),false)
 PRODUCT_PACKAGES += RRPixelEssentialsLiveTranslate
 endif
+PRODUCT_PACKAGES += RRPixelEssentialsBatteryShare

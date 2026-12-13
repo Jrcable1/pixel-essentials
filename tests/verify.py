@@ -46,6 +46,10 @@ translate_phones = set("""oriole raven bluejay panther cheetah lynx felix shiba 
 tokay caiman komodo comet tegu frankel blazer mustang rango stallion cubs grizzly kodiak yogi""".split())
 marker = "permissions/rr-pixel-smart-5g.xml"
 assert ET.parse(marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_SMART_5G"
+share_marker = "permissions/rr-pixel-battery-share.xml"
+share_devices = set("redfin oriole raven panther cheetah shiba husky tokay caiman komodo".split())
+assert share_devices <= set(devices)
+assert ET.parse(share_marker).find("feature").get("name") == "org.resurrectedremix.feature.PIXEL_BATTERY_SHARE"
 with tempfile.TemporaryDirectory() as td:
     temp = Path(td)
     (temp/"clear.mk").write_text("LOCAL_REQUIRED_MODULES :=\nLOCAL_SRC_FILES :=\n")
@@ -97,7 +101,7 @@ all:
                 assert ("rr-pixel-adaptive.xml" in result) == (flag == "true"), phone
         print("Verified all three Muzel product prefixes with adaptive features on and off.")
 
-    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True):
+    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True, share=None):
         command = ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE="+device,
                    "PRODUCT_MANUFACTURER="+manufacturer, "TARGET_PRODUCT="+(product or "rr_"+device)]
         command.append("TARGET_ENABLE_RR_PIXEL_ADAPTIVE=" + ("true" if adaptive else "false"))
@@ -107,6 +111,8 @@ all:
             command.append("TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE=" + translate)
         if smart is not None:
             command.append("TARGET_SUPPORTS_PIXEL_SMART_5G=" + smart)
+        if share is not None:
+            command.append("TARGET_SUPPORTS_PIXEL_BATTERY_SHARE=" + share)
         if not audio:
             command.append("TARGET_ENABLE_RR_PIXEL_AUDIO=false")
         if not haptic:
@@ -125,6 +131,8 @@ all:
                     wanted.extend(["RRPixelHaptics", archive + "=system_ext/etc/rr-google-haptics.zip"])
             if indicators and device != "tangorpro":
                 wanted.append("permissions/rr-pixel-indicators.xml=product/etc/permissions/rr-pixel-indicators.xml")
+            if share != "false" and device in share_devices:
+                wanted.append(share_marker + "=product/etc/" + share_marker)
             if smart != "false" and device not in lte_or_tablet:
                 wanted.append(marker + "=product/etc/" + marker)
             for name, path in assets.items():
@@ -138,6 +146,8 @@ all:
     for device in devices:
         check(device)
         check(device, indicators=False)
+        check(device, share="false")
+        check(device, share="true")
         check(device, smart="false")
         check(device, translate="false")
         check(device, translate="true")
@@ -151,7 +161,7 @@ all:
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 317 product cases including Live Translate and indicators.")
+print("Verified 66 files, 21 mappings, 38 Pixel targets and 393 product cases including Battery Share, Live Translate and indicators.")
 
 # Keep the device-tree flag reference synchronized across feature guides.
 reference = "## Pixel Essentials build flags"

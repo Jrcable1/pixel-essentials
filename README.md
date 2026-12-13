@@ -18,6 +18,8 @@ On eligible Pixel phones, Pixel Essentials also lets Google’s [Clear Calling](
 
 On compatible Pixel phones, [Smart 5G](#smart-5g) is available per SIM and starts off.
 
+On [supported Pixels](#battery-share), open **Settings → Battery → Battery Share** to charge a Qi accessory from your phone.
+
 [View static banner](art/banner.png) · [Browse sounds](audio) · [Browse patterns](vibration)
 
 ## Where to find the new choices
@@ -41,6 +43,40 @@ The shared RR build includes both collections automatically for the 38 [listed P
 ### Pixel-only policy
 
 Every feature must pass [the shared Pixel gate](pixel-gate.mk) before it can install payloads or enable a Settings entry. Use the guarded section in Android.mk for new packages. For features selected by other repositories, include the same gate after product resolution and keep the feature disabled when Pixel Essentials is absent. A feature may narrow eligibility to a device subset. A build flag must never expand eligibility. Test a supported phone, a mismatched RR product, an unknown device and a non-Google manufacturer with the feature forced on.
+
+### Combined test build
+
+Push new Pixel Essentials work to `test-branch` in each affected repository. Keep `rr-17.0` for stable releases.
+
+Use the [test manifest](integration/pixel-essentials.xml) for Pixel Essentials, Settings and frameworks/base together. All three use `test-branch`. Keep vendor/rr on `rr-17.0`.
+
+| Feature | Pixel 8 Pro (husky) | mustang, blazer and frankel |
+| --- | --- | --- |
+| Battery Share | Requires a working PowerShare service | Excluded |
+| VoLTE, VoWiFi and LTE+ indicators | Included, switches default off | Included, switches default off |
+| Smart 5G | Available on eligible SIMs | Available on eligible SIMs |
+| Live Translate | Opt in with `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE := true` and verify Google providers | Included by default, verify Google providers |
+| Adaptive Sound and Touch | Outside the current integration | Included with the existing Google dependencies |
+| Adaptive Vibration | Outside the current integration | Requires the [matching local firmware archive](haptics/README.md) |
+
+The status bar switches affect display only. They leave SIM calling controls and carrier aggregation unchanged. Product selection tests do not confirm physical charging, translation or network registration.
+
+### Battery Share
+
+Supported models are Pixel 5, 6 and 6 Pro, 7 and 7 Pro, 8 and 8 Pro, and 9, 9 Pro and 9 Pro XL. A-series phones, Folds and Pixel 10 models are excluded. The new controls appear for the system user only when SystemUI can read the PowerShare hardware service. The existing Quick Settings tile remains independent of this extension on other devices.
+
+The cutoff defaults to 20%. Adjust it from 10% to 50% under **Settings → Battery**. Sharing stops at or below the cutoff, at a higher hardware minimum, or when Battery Saver turns on. Charging above the limit does not turn sharing back on. The switch reports the state of the transmitter, not confirmation that an accessory is drawing power.
+
+Build Settings and frameworks/base with the matching Pixel Essentials changes. The device tree must supply the PowerShare service and its permissions. Eligible builds opt in automatically. Set `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE := false` in BoardConfig to omit the extension. A true flag cannot expand the [allowlist](Android.mk).
+
+After flashing, check both commands on a supported phone.
+
+```sh
+adb shell pm has-feature org.resurrectedremix.feature.PIXEL_BATTERY_SHARE
+adb shell service check vendor.lineage.powershare.IPowerShare/default
+```
+
+Expect `true` and a service reported as found. Verify that a Qi accessory charges, and toggle from both Battery and the PowerShare tile. With battery between 10% and 50%, raise the cutoff to the current charge and verify sharing stops. Lower it, enable sharing again, remove the tile, close Settings and turn on Battery Saver. Check that charging stops and stays off after leaving Battery Saver. Confirm that the cutoff survives reboot and that the controls are absent on Pixel 8a.
 
 ### Smart 5G
 
@@ -67,11 +103,11 @@ The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0
 
 ### Test Smart 5G and Clear Calling
 
-The [local manifest](integration/pixel-essentials.xml) selects the indicator test branches and stable vendor/rr. Check for local edits and existing overrides for these paths before syncing. These branches retain the color preset APIs and Clear Calling changes. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use [Muzel rr-17.0](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) to pick up the device flags. If using custom overrides, match the four revisions there instead.
+The [local manifest](integration/pixel-essentials.xml) selects the shared test branches and stable vendor/rr. Check for local edits and existing overrides for these paths before syncing. These branches retain the color preset APIs and Clear Calling changes. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use [Muzel rr-17.0](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) to pick up the device flags. If using custom overrides, match the four revisions there instead.
 
 ```sh
 mkdir -p .repo/local_manifests
-curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0-pixel-indicators/integration/pixel-essentials.xml \
+curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/test-branch/integration/pixel-essentials.xml \
   -o .repo/local_manifests/pixel-essentials.xml
 repo sync vendor/rr vendor/pixel-essentials packages/apps/Settings frameworks/base
 python3 vendor/pixel-essentials/tests/clear_calling.py
@@ -124,7 +160,7 @@ A fully enabled Pixel build should report 45 and 21, with the overlay enabled. P
 
 ## Pixel Essentials build flags
 
-Use `rr-17.0-pixel-indicators` for Pixel Essentials, Settings and frameworks/base together on this test build. Keep vendor/rr and Muzel on `rr-17.0`. All switches below are optional. Set product flags before inheriting the RR common product and board flags in BoardConfig.mk. No flag bypasses the RR Google Pixel gate.
+Use `test-branch` for Pixel Essentials, Settings and frameworks/base together on this test build. Keep vendor/rr and Muzel on `rr-17.0`. All switches below are optional. Set product flags before inheriting the RR common product and board flags in BoardConfig.mk. No flag bypasses the RR Google Pixel gate.
 
 | Flag | Location | Default and scope |
 | --- | --- | --- |
@@ -133,6 +169,7 @@ Use `rr-17.0-pixel-indicators` for Pixel Essentials, Settings and frameworks/bas
 | `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | On for mustang, blazer and frankel. Adaptive Sound, Touch and Vibration share this flag. Vibration also needs the matching local archive. |
 | `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for mustang, blazer and frankel. Other listed Pixel 6+ phones require explicit `true` and compatible Google providers. Chat and caption translation only. |
 | `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for listed Pixel phones. The three user preferences are off by default. |
+| `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | On for the ten listed Pixel 5–9 phones with PowerShare. Set to `false` to opt out. |
 | `TARGET_SUPPORTS_PIXEL_SMART_5G` | Board | On for listed 5G Pixel phones. Per-SIM Smart 5G defaults off. |
 | `TARGET_SUPPORTS_PIXEL_CLEAR_CALLING` | Board | On for listed Pixel 7+ phones with Google's service. |
 

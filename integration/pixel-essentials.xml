@@ -3,9 +3,9 @@
     <remote name="rr-pe-austin" fetch="https://github.com/austineyoung2000/" />
     <remove-project path="vendor/rr" name="vendor_rr" />
     <project path="vendor/rr" name="vendor_rr" remote="rr-pe-austin" revision="refs/heads/rr-17.0" />
-    <project path="vendor/pixel-essentials" name="pixel-essentials" remote="rr-pe-austin" revision="refs/heads/rr-17.0-pixel-indicators" />
+    <project path="vendor/pixel-essentials" name="pixel-essentials" remote="rr-pe-austin" revision="refs/heads/test-branch" />
     <remove-project path="packages/apps/Settings" name="packages_apps_Settings" />
-    <project path="packages/apps/Settings" name="packages_apps_Settings" remote="rr-pe-austin" revision="refs/heads/rr-17.0-pixel-indicators" />
+    <project path="packages/apps/Settings" name="packages_apps_Settings" remote="rr-pe-austin" revision="refs/heads/test-branch" />
     <remove-project path="frameworks/base" name="frameworks_base" />
-    <project path="frameworks/base" name="frameworks_base" remote="rr-pe-austin" revision="refs/heads/rr-17.0-pixel-indicators" />
+    <project path="frameworks/base" name="frameworks_base" remote="rr-pe-austin" revision="refs/heads/test-branch" />
 </manifest>

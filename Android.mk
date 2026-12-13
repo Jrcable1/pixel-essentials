@@ -8,6 +8,7 @@ rr_pe_haptics :=
 rr_pe_smart_5g :=
 rr_pe_adaptive :=
 rr_pe_translate :=
+rr_pe_battery_share :=
 
 # All hardware-specific packages belong inside this gate.
 ifeq ($(rr_pe_eligible),true)
@@ -82,6 +83,22 @@ rr_pe_indicators := RRPixelIndicatorsFeature
 endif
 endif
 
+# Qi reception alone does not imply reverse wireless charging.
+TARGET_SUPPORTS_PIXEL_BATTERY_SHARE ?= true
+ifeq ($(TARGET_SUPPORTS_PIXEL_BATTERY_SHARE),true)
+ifneq ($(filter redfin oriole raven panther cheetah shiba husky tokay caiman komodo,$(TARGET_DEVICE)),)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelBatteryShareFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-battery-share.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-battery-share.xml
+include $(BUILD_PREBUILT)
+rr_pe_battery_share := RRPixelBatteryShareFeature
+endif
+endif
+
 # Only 5G-capable Pixel phone families. Settings also checks the SIM and modem.
 TARGET_SUPPORTS_PIXEL_SMART_5G ?= true
 ifeq ($(TARGET_SUPPORTS_PIXEL_SMART_5G),true)
@@ -134,7 +151,14 @@ LOCAL_REQUIRED_MODULES := $(rr_pe_adaptive)
 include $(BUILD_PHONY_PACKAGE)
 rr_pe_adaptive :=
 rr_pe_translate :=
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsBatteryShare
+LOCAL_REQUIRED_MODULES := $(rr_pe_battery_share)
+include $(BUILD_PHONY_PACKAGE)
+
 rr_pe_smart_5g :=
+rr_pe_battery_share :=
 rr_pe_install :=
 rr_pe_eligible :=
 rr_pe_audio :=
