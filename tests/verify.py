@@ -2,6 +2,7 @@
 """Check imported files, mappings and Make selection without an Android checkout."""
 import hashlib
 import os
+import re
 import sys
 from pathlib import Path
 import subprocess
@@ -96,10 +97,12 @@ all:
                 assert ("rr-pixel-adaptive.xml" in result) == (flag == "true"), phone
         print("Verified all three Muzel product prefixes with adaptive features on and off.")
 
-    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None):
+    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True):
         command = ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE="+device,
                    "PRODUCT_MANUFACTURER="+manufacturer, "TARGET_PRODUCT="+(product or "rr_"+device)]
         command.append("TARGET_ENABLE_RR_PIXEL_ADAPTIVE=" + ("true" if adaptive else "false"))
+        if not indicators:
+            command.append("TARGET_ENABLE_RR_PIXEL_INDICATORS=false")
         if translate is not None:
             command.append("TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE=" + translate)
         if smart is not None:
@@ -120,6 +123,8 @@ all:
                 archive = f"haptics/local/{device}/google-haptics.zip"
                 if Path(archive).is_file():
                     wanted.extend(["RRPixelHaptics", archive + "=system_ext/etc/rr-google-haptics.zip"])
+            if indicators and device != "tangorpro":
+                wanted.append("permissions/rr-pixel-indicators.xml=product/etc/permissions/rr-pixel-indicators.xml")
             if smart != "false" and device not in lte_or_tablet:
                 wanted.append(marker + "=product/etc/" + marker)
             for name, path in assets.items():
@@ -132,6 +137,7 @@ all:
         assert sorted(actual) == sorted(wanted), (device, manufacturer, product, actual)
     for device in devices:
         check(device)
+        check(device, indicators=False)
         check(device, smart="false")
         check(device, translate="false")
         check(device, translate="true")
@@ -145,4 +151,15 @@ all:
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 279 product cases including Live Translate.")
+print("Verified 66 files, 21 mappings, 38 Pixel targets and 317 product cases including Live Translate and indicators.")
+
+# Keep the device-tree flag reference synchronized across feature guides.
+reference = "## Pixel Essentials build flags"
+flags = set()
+for makefile in ("Android.mk", "product.mk", "clear-calling.mk"):
+    flags.update(re.findall(r"TARGET_(?:ENABLE_RR_PIXEL|SUPPORTS_PIXEL)_[A-Z0-9_]+",
+                            Path(makefile).read_text()))
+for guide in Path(".").rglob("README.md"):
+    table = guide.read_text().split(reference, 1)[-1]
+    assert set(re.findall(r"^\| `(TARGET_\w+)`", table, re.M)) == flags, guide
+print(f"Verified {len(flags)} build flags in every Pixel Essentials README.")

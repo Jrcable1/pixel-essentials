@@ -2,6 +2,8 @@
 
 # Pixel Essentials
 
+**[VoLTE, VoWiFi and LTE+ indicators](indicators/README.md)** are included by default on eligible RR Pixel phones with the [matching test branches](integration/pixel-essentials.xml). No device-tree flag is required. Each switch starts off under **Settings → Network & internet**. See [device-tree setup](indicators/README.md#device-tree-setup) for the optional opt-out and build checks.
+
 **[Live Translate](translate/README.md)** tests Google chat and caption translation on Mustang, Blazer and Frankel. On-device verification is pending.
 
 **[Adaptive Sound](adaptive/ADAPTIVE_SOUND.md)** opens Google's speaker calibration settings on supported Muzel builds. See the Mustang test results and release verification procedure for maintainers.
@@ -65,11 +67,11 @@ The [RR vendor build](https://github.com/austineyoung2000/vendor_rr/blob/rr-17.0
 
 ### Test Smart 5G and Clear Calling
 
-The [local manifest](integration/pixel-essentials.xml) selects `rr-17.0` for Pixel Essentials, Settings, frameworks/base and vendor/rr. Check for local edits and existing overrides for these paths before syncing. These branches retain the color preset APIs and Clear Calling changes. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use [Muzel rr-17.0](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) to pick up the device flags. If using custom overrides, match the four revisions there instead.
+The [local manifest](integration/pixel-essentials.xml) selects the indicator test branches and stable vendor/rr. Check for local edits and existing overrides for these paths before syncing. These branches retain the color preset APIs and Clear Calling changes. Keep your device, kernel and GMS projects. For Mustang, Blazer and Frankel, use [Muzel rr-17.0](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0) to pick up the device flags. If using custom overrides, match the four revisions there instead.
 
 ```sh
 mkdir -p .repo/local_manifests
-curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0/integration/pixel-essentials.xml \
+curl -fL https://raw.githubusercontent.com/austineyoung2000/pixel-essentials/rr-17.0-pixel-indicators/integration/pixel-essentials.xml \
   -o .repo/local_manifests/pixel-essentials.xml
 repo sync vendor/rr vendor/pixel-essentials packages/apps/Settings frameworks/base
 python3 vendor/pixel-essentials/tests/clear_calling.py
@@ -119,3 +121,19 @@ A fully enabled Pixel build should report 45 and 21, with the overlay enabled. P
 - Co-author — [James (Jrcable1)](https://github.com/Jrcable1)
 
 [Asset credits and provenance](NOTICE.md) · [SHA-256 checksums](SHA256SUMS)
+
+## Pixel Essentials build flags
+
+Use `rr-17.0-pixel-indicators` for Pixel Essentials, Settings and frameworks/base together on this test build. Keep vendor/rr and Muzel on `rr-17.0`. All switches below are optional. Set product flags before inheriting the RR common product and board flags in BoardConfig.mk. No flag bypasses the RR Google Pixel gate.
+
+| Flag | Location | Default and scope |
+| --- | --- | --- |
+| `TARGET_ENABLE_RR_PIXEL_AUDIO` | Product | On for eligible Pixels. Bundled sounds only. |
+| `TARGET_ENABLE_RR_PIXEL_HAPTICS` | Product | On for eligible Pixels. Vibration pattern collection only. |
+| `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | On for mustang, blazer and frankel. Adaptive Sound, Touch and Vibration share this flag. Vibration also needs the matching local archive. |
+| `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for mustang, blazer and frankel. Other listed Pixel 6+ phones require explicit `true` and compatible Google providers. Chat and caption translation only. |
+| `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for listed Pixel phones. The three user preferences are off by default. |
+| `TARGET_SUPPORTS_PIXEL_SMART_5G` | Board | On for listed 5G Pixel phones. Per-SIM Smart 5G defaults off. |
+| `TARGET_SUPPORTS_PIXEL_CLEAR_CALLING` | Board | On for listed Pixel 7+ phones with Google's service. |
+
+Set a flag to `false` to omit its integration. For example, `TARGET_ENABLE_RR_PIXEL_INDICATORS := false` removes the marker and hides all three preferences. It leaves normal carrier icons intact.

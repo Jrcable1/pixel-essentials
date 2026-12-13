@@ -1,6 +1,6 @@
 # Adaptive Vibration for Resurrected Remix
 
-Use the `rr-17.0` branches of Pixel Essentials, Settings and [Muzel](https://github.com/austineyoung2000/android_device_google_muzel/tree/rr-17.0). The usual Google Pixel gate and `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` apply. Mustang has demonstrated live scale changes at 0.60, 1.00 and 1.80. Physical alert strength and device behavior on blazer and frankel still need testing.
+The usual Google Pixel gate and `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` apply. Mustang has demonstrated live scale changes at 0.60, 1.00 and 1.80. Physical alert strength and device behavior on blazer and frankel still need testing.
 
 ## Prepare the build
 
@@ -44,3 +44,19 @@ The host skips startup if the stock package is installed. It attempts controller
 2. Run `sh vendor/pixel-essentials/tests/adaptive-device.sh` over ADB before and after switching on. Check controller registration, the per-usage scales and recent alert history. Only on builds containing the updated StatusProvider dump handler, prefix the command with `RR_HAPTICS_DUMP=1` to check `ready=true`, `enabled=true` and `hubClient=true`. The old handler can terminate the host during a dump. A live Binder alone cannot confirm registration.
 3. Use the same ringtone and call intensity in hand, in a pocket and on a table. Check the vibration parameters immediately after each call. Repeat with adaptation off and after reboot. Compare against the same stock build where possible. A visible switch or a single scale value cannot establish stock behavior.
 4. If the row is absent, check the host state, the RRPixelHaptics log and SELinux denials. Keep enforcing mode enabled.
+
+## Pixel Essentials build flags
+
+Use `rr-17.0-pixel-indicators` for Pixel Essentials, Settings and frameworks/base together on this test build. Keep vendor/rr and Muzel on `rr-17.0`. All switches below are optional. Set product flags before inheriting the RR common product and board flags in BoardConfig.mk. No flag bypasses the RR Google Pixel gate.
+
+| Flag | Location | Default and scope |
+| --- | --- | --- |
+| `TARGET_ENABLE_RR_PIXEL_AUDIO` | Product | On for eligible Pixels. Bundled sounds only. |
+| `TARGET_ENABLE_RR_PIXEL_HAPTICS` | Product | On for eligible Pixels. Vibration pattern collection only. |
+| `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | On for mustang, blazer and frankel. Adaptive Sound, Touch and Vibration share this flag. Vibration also needs the matching local archive. |
+| `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for mustang, blazer and frankel. Other listed Pixel 6+ phones require explicit `true` and compatible Google providers. Chat and caption translation only. |
+| `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for listed Pixel phones. The three user preferences are off by default. |
+| `TARGET_SUPPORTS_PIXEL_SMART_5G` | Board | On for listed 5G Pixel phones. Per-SIM Smart 5G defaults off. |
+| `TARGET_SUPPORTS_PIXEL_CLEAR_CALLING` | Board | On for listed Pixel 7+ phones with Google's service. |
+
+Set a flag to `false` to omit its integration. For example, `TARGET_ENABLE_RR_PIXEL_INDICATORS := false` removes the marker and hides all three preferences. It leaves normal carrier icons intact.

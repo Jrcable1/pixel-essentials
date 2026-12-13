@@ -2,6 +2,7 @@
 LOCAL_PATH := $(call my-dir)
 
 include $(LOCAL_PATH)/pixel-gate.mk
+rr_pe_indicators :=
 rr_pe_audio :=
 rr_pe_haptics :=
 rr_pe_smart_5g :=
@@ -67,6 +68,20 @@ endif
 endif
 endif
 
+ifneq ($(TARGET_ENABLE_RR_PIXEL_INDICATORS),false)
+ifneq ($(TARGET_DEVICE),tangorpro)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelIndicatorsFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-indicators.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-indicators.xml
+include $(BUILD_PREBUILT)
+rr_pe_indicators := RRPixelIndicatorsFeature
+endif
+endif
+
 # Only 5G-capable Pixel phone families. Settings also checks the SIM and modem.
 TARGET_SUPPORTS_PIXEL_SMART_5G ?= true
 ifeq ($(TARGET_SUPPORTS_PIXEL_SMART_5G),true)
@@ -86,6 +101,12 @@ endif
 endif
 
 endif
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsIndicators
+LOCAL_REQUIRED_MODULES := $(rr_pe_indicators)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_indicators :=
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelEssentialsAudio
