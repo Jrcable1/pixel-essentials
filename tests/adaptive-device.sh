@@ -13,6 +13,14 @@ echo "Build $(shell getprop ro.build.fingerprint)"
 echo "Pixel Essentials adaptive marker $(shell pm has-feature org.resurrectedremix.feature.PIXEL_ADAPTIVE)"
 echo "SELinux $(shell getenforce)"
 echo
+echo 'Adaptive Touch'
+shell pm path org.resurrectedremix.pixel.touch
+shell service check com.google.input.ITouchContextService/default
+echo "Twoshay $(shell getprop init.svc.twoshay)"
+echo "Adaptive setting $(shell settings --user 0 get secure adaptive_touch_sensitivity_enabled)"
+echo "Manual sensitivity $(shell getprop persist.vendor.touch_sensitivity_mode)"
+shell "logcat -d -b main -s RRPixelTouch:I twoshay:I | grep -Ei 'RRPixelTouch|AdaptiveTouchSensitivity' | tail -12"
+echo
 echo 'Adaptive Vibration'
 shell pm path com.google.android.pixelsystemservice
 shell pm path org.resurrectedremix.pixel.haptics

@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.resurrectedremix.pixel.touch">
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application android:name=".TouchContext" android:persistent="true"
+        android:allowBackup="false" android:directBootAware="true">
+        <provider android:name=".TouchControl" android:exported="true"
+            android:authorities="org.resurrectedremix.pixel.touch"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+    </application>
+</manifest>

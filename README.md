@@ -2,6 +2,8 @@
 
 # Pixel Essentials
 
+**[Adaptive Touch](adaptive/README.md)** uses the Google touch service on mustang, blazer and frankel. It works independently of the optional vibration archive.
+
 **[Adaptive Vibration](haptics/README.md)** is available for mustang, blazer and frankel after staging the matching Google firmware archive before the build.
 
 **Pixel Essentials adds 45 sounds and 21 vibration patterns to Resurrected Remix on Google Pixel devices.** Your current ringtone, notification sound and alarm stay selected. You can pick a new one whenever you like.

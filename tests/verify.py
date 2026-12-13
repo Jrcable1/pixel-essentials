@@ -65,6 +65,10 @@ all:
         for phone in ("mustang", "blazer", "frankel"):
             product_file = (muzel / ("rr_" + phone + ".mk")).read_text()
             vendor = (muzel / phone / "proprietary-files-vendor.txt").read_text().splitlines()
+            for dependency in ("vendor/bin/twoshay", "vendor/etc/init/twoshay.rc",
+                               f"vendor/etc/init/hw/init.{phone}.rc",
+                               "vendor/lib64/com.google.input-V8-ndk.so"):
+                assert dependency in vendor, (phone, dependency)
             for name in ("vice.so", "vice.napp_header"):
                 assert "vendor/etc/chre/" + name in vendor, (phone, name)
             prefix, sep, _ = product_file.partition("$(call inherit-product, vendor/rr/config/common_full_phone.mk)")
@@ -78,8 +82,9 @@ all:
                     input=block + harness, text=True)
                 enabled = flag == "true" and Path(f"haptics/local/{phone}/google-haptics.zip").is_file()
                 assert ("RRPixelHaptics" in result) == enabled, phone
-                assert ("rr-pixel-adaptive.xml" in result) == enabled, phone
                 assert ("rr-google-haptics.zip" in result) == enabled, phone
+                assert ("RRPixelTouchContext" in result) == (flag == "true"), phone
+                assert ("rr-pixel-adaptive.xml" in result) == (flag == "true"), phone
         print("Verified all three Muzel product prefixes with adaptive features on and off.")
 
     def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True):
@@ -96,11 +101,11 @@ all:
         wanted = []
         if allowed:
             if device in {"mustang", "blazer", "frankel"} and adaptive:
+                wanted.extend(["RRPixelTouchContext",
+                    "permissions/rr-pixel-adaptive.xml=product/etc/permissions/rr-pixel-adaptive.xml"])
                 archive = f"haptics/local/{device}/google-haptics.zip"
                 if Path(archive).is_file():
-                    wanted.extend(["RRPixelHaptics",
-                        "permissions/rr-pixel-adaptive.xml=product/etc/permissions/rr-pixel-adaptive.xml",
-                        archive + "=system_ext/etc/rr-google-haptics.zip"])
+                    wanted.extend(["RRPixelHaptics", archive + "=system_ext/etc/rr-google-haptics.zip"])
             if smart != "false" and device not in lte_or_tablet:
                 wanted.append(marker + "=product/etc/" + marker)
             for name, path in assets.items():

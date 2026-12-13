@@ -26,10 +26,9 @@ endef
 include $(LOCAL_PATH)/assets.mk
 rr_pe_haptics += RRPixelEssentialsVibrationOverlay
 
-# Adaptive Vibration requires a device-specific Google archive on the build host.
+# Muzel phones only. The client also checks the live v8 interface hash.
 ifneq ($(filter mustang blazer frankel,$(TARGET_DEVICE)),)
 ifneq ($(TARGET_ENABLE_RR_PIXEL_ADAPTIVE),false)
-ifneq ($(wildcard $(LOCAL_PATH)/haptics/local/$(TARGET_DEVICE)/google-haptics.zip),)
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelAdaptiveFeature
 LOCAL_MODULE_CLASS := ETC
@@ -38,6 +37,8 @@ LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
 LOCAL_MODULE_STEM := rr-pixel-adaptive.xml
 LOCAL_SRC_FILES := permissions/rr-pixel-adaptive.xml
 include $(BUILD_PREBUILT)
+rr_pe_adaptive := RRPixelAdaptiveFeature RRPixelTouchContext
+ifneq ($(wildcard $(LOCAL_PATH)/haptics/local/$(TARGET_DEVICE)/google-haptics.zip),)
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRGoogleHapticsRuntime
 LOCAL_MODULE_CLASS := ETC
@@ -46,7 +47,7 @@ LOCAL_MODULE_PATH := $(TARGET_OUT_SYSTEM_EXT)/etc
 LOCAL_MODULE_STEM := rr-google-haptics.zip
 LOCAL_SRC_FILES := haptics/local/$(TARGET_DEVICE)/google-haptics.zip
 include $(BUILD_PREBUILT)
-rr_pe_adaptive := RRPixelAdaptiveFeature RRGoogleHapticsRuntime RRPixelHaptics
+rr_pe_adaptive += RRGoogleHapticsRuntime RRPixelHaptics
 else
 $(warning RR: Adaptive Vibration omitted. To include it before building, run python3 $(LOCAL_PATH)/haptics/check-build.py $(TARGET_DEVICE) --ensure)
 endif
