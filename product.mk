@@ -10,6 +10,9 @@ endif
 ifneq ($(TARGET_ENABLE_RR_PIXEL_AUTO_HBM),false)
 PRODUCT_PACKAGES += RRPixelEssentialsAutoHbm
 endif
+ifneq ($(TARGET_ENABLE_RR_PIXEL_THERMALS),false)
+PRODUCT_PACKAGES += RRPixelEssentialsThermals
+endif
 PRODUCT_PACKAGES += RRPixelEssentialsSmart5g
 ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
 PRODUCT_PACKAGES += RRPixelEssentialsNetwork

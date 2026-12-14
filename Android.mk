@@ -3,6 +3,7 @@ LOCAL_PATH := $(call my-dir)
 
 include $(LOCAL_PATH)/pixel-gate.mk
 rr_pe_auto_hbm :=
+rr_pe_thermals :=
 rr_pe_network :=
 rr_pe_indicators :=
 rr_pe_audio :=
@@ -81,6 +82,18 @@ include $(BUILD_PREBUILT)
 rr_pe_auto_hbm := RRPixelAutoHbmFeature
 endif
 
+ifneq ($(TARGET_ENABLE_RR_PIXEL_THERMALS),false)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelThermalsFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-thermals.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-thermals.xml
+include $(BUILD_PREBUILT)
+rr_pe_thermals := RRPixelThermalsFeature
+endif
+
 ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
 ifneq ($(TARGET_DEVICE),tangorpro)
 include $(CLEAR_VARS)
@@ -150,6 +163,12 @@ LOCAL_MODULE := RRPixelEssentialsAutoHbm
 LOCAL_REQUIRED_MODULES := $(rr_pe_auto_hbm)
 include $(BUILD_PHONY_PACKAGE)
 rr_pe_auto_hbm :=
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsThermals
+LOCAL_REQUIRED_MODULES := $(rr_pe_thermals)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_thermals :=
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelEssentialsNetwork
