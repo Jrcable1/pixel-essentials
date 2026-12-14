@@ -132,7 +132,7 @@ all:
                 if Path(archive).is_file():
                     wanted.extend(["RRPixelHaptics", archive + "=system_ext/etc/rr-google-haptics.zip"])
             if hbm:
-                wanted.extend(["RRPixelAutoHbm", "permissions/rr-pixel-auto-hbm.xml=product/etc/permissions/rr-pixel-auto-hbm.xml"])
+                wanted.append("permissions/rr-pixel-auto-hbm.xml=product/etc/permissions/rr-pixel-auto-hbm.xml")
             if network and device != "tangorpro":
                 wanted.append("permissions/rr-pixel-network.xml=product/etc/permissions/rr-pixel-network.xml")
             if indicators and device != "tangorpro":

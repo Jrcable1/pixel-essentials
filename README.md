@@ -10,7 +10,7 @@ Pixel Essentials integrates Google Pixel features into **Resurrected Remix 17**.
 
 | Feature | Availability and behavior |
 | --- | --- |
-| [Auto HBM](auto-hbm/TESTING.md) | Optional sunlight threshold and timing controls under Display → Brightness. Requires Adaptive brightness and supported panel data. |
+| [Auto HBM](auto-hbm/TESTING.md) | RR Settings page with live lux, threshold meter, sunlight status and timing controls under Display → Brightness. Requires Adaptive brightness and supported panel data. |
 | [Adaptive Sound](adaptive/ADAPTIVE_SOUND.md) | Opens Google’s speaker calibration settings when Android System Intelligence provides the activity. |
 | [Adaptive Touch](adaptive/README.md) | Adjusts touch sensitivity through a compatible Google touch service. Screen protector mode remains independent. |
 | [Adaptive Vibration](haptics/README.md) | Adjusts vibration strength for alerts. Requires a verified firmware archive, the Google VICE nanoapp and the framework vibration service. |

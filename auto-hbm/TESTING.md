@@ -1,13 +1,13 @@
 # Auto HBM test
 
-Use the matching `test-branch` versions of Pixel Essentials, Settings and frameworks/base with RR Pixel sources enabled. Build and flash the complete ROM. No LiveDisplay dependency or additional device flag is required on eligible Pixel builds. Set `TARGET_ENABLE_RR_PIXEL_AUTO_HBM := false` before inheriting the product to omit the marker and APK.
+Use Pixel Essentials `test-branch` with Settings and frameworks/base on `rr-17.0-test` and RR Pixel sources enabled. Build and flash the complete ROM. The controls now live in RR Settings. The old standalone RRPixelAutoHbm APK is no longer packaged. No LiveDisplay dependency or additional device flag is required on eligible Pixel builds. Set `TARGET_ENABLE_RR_PIXEL_AUTO_HBM := false` before inheriting the product to omit the marker.
 
 The [PixelParts adaptation](../NOTICE.md#auto-hbm) uses RR’s filtered ambient light and existing sunlight controller. It does not write sysfs, force manual brightness, add a light sensor listener or change the panel's brightness curve. RR owns screen and lock state, power saving, HDR, thermal caps and the time budget. Unlike the standalone service, there is no separate keyguard rule. The custom policy can delay or restrict normal sunlight eligibility. It cannot raise the panel maximum or lower its minimum lux requirement.
 
 ## On the phone
 
-1. In Settings → Display, check for **Auto HBM** immediately after Brightness level. The switch defaults off. An absent row can indicate missing Pixel sources, marker, app, light sensor, restricted brightness settings or no RR-managed HBM transition between 0 and 1.
-2. Enable Adaptive brightness. Tap the Auto HBM label to set the lux threshold (2,000–60,000, default 20,000) and activation/release delays (0–10 seconds, defaults 0/1). Select a threshold above the reported floor and reachable outdoors. Try a 3-second activation delay. Enable Auto HBM.
+1. In Settings → Display, check for **Auto HBM** immediately after Brightness level. The switch defaults off. An absent row can indicate missing Pixel sources, marker, light sensor, restricted brightness settings or no RR-managed HBM transition between 0 and 1.
+2. Enable Adaptive brightness. Tap the Auto HBM label and cover then uncover the light sensor. Verify the live lux value and progress against the threshold even with the switch off. The raw sensor reading may differ from filtered display lux. Change the threshold and check that the meter updates immediately. Leave the page and verify the Settings listener is released. Use the RR sliders to set the lux threshold (2,000–60,000, default 20,000) and activation/release delays (0–10 seconds, defaults 0/1). Select a threshold above the reported floor and reachable outdoors. Try a 3-second activation delay. Enable Auto HBM.
 3. Keep the phone unlocked, avoid HDR playback and run the following in Termux. Follow the three prompts. The command samples for around 36 seconds and terminates within 60 seconds.
 
 ```sh

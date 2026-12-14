@@ -78,7 +78,7 @@ LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
 LOCAL_MODULE_STEM := rr-pixel-auto-hbm.xml
 LOCAL_SRC_FILES := permissions/rr-pixel-auto-hbm.xml
 include $(BUILD_PREBUILT)
-rr_pe_auto_hbm := RRPixelAutoHbmFeature RRPixelAutoHbm
+rr_pe_auto_hbm := RRPixelAutoHbmFeature
 endif
 
 ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
