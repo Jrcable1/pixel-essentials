@@ -1,0 +1,15 @@
+<resources>
+    <string name="title">Auto HBM</string>
+    <string name="custom">Customize sunlight brightness</string>
+    <string name="about">With Adaptive brightness on, allow high brightness in sustained sunlight. Your display still controls peak brightness, temperature limits and time limits. Turning this off restores the normal automatic behavior.</string>
+    <string name="lux">Sunlight threshold · %1$,d lux</string>
+    <string name="start">Activation delay · %1$d s</string>
+    <string name="stop">Release delay · %1$d s</string>
+    <string name="floor">The panel’s minimum sunlight threshold takes priority. Below that minimum, sunlight boost ends immediately.</string>
+    <string name="reset">Reset to defaults</string>
+    <string name="manual">Turn on Adaptive brightness to use Auto HBM.</string>
+    <string name="sun">Sunlight HBM is available now</string>
+    <string name="hdr">HDR is controlling brightness</string>
+    <string name="normal">Sunlight HBM is inactive</string>
+    <string name="failed">Could not save Auto HBM settings.</string>
+</resources>

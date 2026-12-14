@@ -7,6 +7,9 @@ endif
 ifneq ($(TARGET_ENABLE_RR_PIXEL_HAPTICS),false)
 PRODUCT_PACKAGES += RRPixelEssentialsHaptics
 endif
+ifneq ($(TARGET_ENABLE_RR_PIXEL_AUTO_HBM),false)
+PRODUCT_PACKAGES += RRPixelEssentialsAutoHbm
+endif
 PRODUCT_PACKAGES += RRPixelEssentialsSmart5g
 ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
 PRODUCT_PACKAGES += RRPixelEssentialsNetwork

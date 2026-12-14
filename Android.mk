@@ -2,6 +2,7 @@
 LOCAL_PATH := $(call my-dir)
 
 include $(LOCAL_PATH)/pixel-gate.mk
+rr_pe_auto_hbm :=
 rr_pe_network :=
 rr_pe_indicators :=
 rr_pe_audio :=
@@ -68,6 +69,18 @@ endif
 endif
 endif
 
+ifneq ($(TARGET_ENABLE_RR_PIXEL_AUTO_HBM),false)
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelAutoHbmFeature
+LOCAL_MODULE_CLASS := ETC
+LOCAL_PRODUCT_MODULE := true
+LOCAL_MODULE_PATH := $(TARGET_OUT_PRODUCT)/etc/permissions
+LOCAL_MODULE_STEM := rr-pixel-auto-hbm.xml
+LOCAL_SRC_FILES := permissions/rr-pixel-auto-hbm.xml
+include $(BUILD_PREBUILT)
+rr_pe_auto_hbm := RRPixelAutoHbmFeature RRPixelAutoHbm
+endif
+
 ifneq ($(TARGET_ENABLE_RR_PIXEL_NETWORK),false)
 ifneq ($(TARGET_DEVICE),tangorpro)
 include $(CLEAR_VARS)
@@ -131,6 +144,12 @@ endif
 endif
 
 endif
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsAutoHbm
+LOCAL_REQUIRED_MODULES := $(rr_pe_auto_hbm)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_auto_hbm :=
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelEssentialsNetwork

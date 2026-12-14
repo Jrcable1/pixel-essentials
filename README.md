@@ -10,6 +10,7 @@ Pixel Essentials integrates Google Pixel features into **Resurrected Remix 17**.
 
 | Feature | Availability and behavior |
 | --- | --- |
+| [Auto HBM](auto-hbm/TESTING.md) | Optional sunlight threshold and timing controls under Display → Brightness. Requires Adaptive brightness and supported panel data. |
 | [Adaptive Sound](adaptive/ADAPTIVE_SOUND.md) | Opens Google’s speaker calibration settings when Android System Intelligence provides the activity. |
 | [Adaptive Touch](adaptive/README.md) | Adjusts touch sensitivity through a compatible Google touch service. Screen protector mode remains independent. |
 | [Adaptive Vibration](haptics/README.md) | Adjusts vibration strength for alerts. Requires a verified firmware archive, the Google VICE nanoapp and the framework vibration service. |
@@ -55,6 +56,7 @@ Set product flags before inheriting the RR common product. Set board flags in `B
 | `TARGET_ENABLE_RR_PIXEL_HAPTICS` | Product | On. Bundled vibration patterns only. |
 | `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | On. Sound, Touch and Vibration each require their own dependencies. |
 | `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for `shiba`, `husky`, `akita`, `mustang`, `blazer` and `frankel`. Other [eligible Pixel 6 and newer phones](Android.mk) require `true`. |
+| `TARGET_ENABLE_RR_PIXEL_AUTO_HBM` | Product | Included on eligible Pixels. Custom sunlight policy starts off and requires RR-managed HBM. |
 | `TARGET_ENABLE_RR_PIXEL_NETWORK` | Product | On for Pixel phones. Temporary carrier policy tests require a debuggable build. |
 | `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for eligible Pixel phones. |
 | `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | On for eligible phones outside the Pixel 10 and 11 families. Requires PowerShare. |
