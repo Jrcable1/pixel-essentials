@@ -61,9 +61,11 @@ See [build integration](../README.md#build-integration) for stable and developme
 | `TARGET_ENABLE_RR_PIXEL_AUDIO` | Product | On for eligible Pixels. Bundled sounds only. |
 | `TARGET_ENABLE_RR_PIXEL_HAPTICS` | Product | On for eligible Pixels. Vibration pattern collection only. |
 | `TARGET_ENABLE_RR_PIXEL_ADAPTIVE` | Product | All RR Pixels. Sound and Touch require compatible Google services. Vibration requires a staged archive, VICE and the vibrator service. |
+| `TARGET_ENABLE_RR_PIXEL_THERMALS` | Product | Included on eligible Pixels. Set to `false` to omit. |
 | `TARGET_ENABLE_RR_PIXEL_LIVE_TRANSLATE` | Product | On for shiba, husky, akita, mustang, blazer and frankel. Other listed Pixel 6+ phones require explicit `true` and compatible Google providers. Chat and caption translation only. |
 | `TARGET_ENABLE_RR_PIXEL_AUTO_HBM` | Product | Included on eligible Pixels. Custom sunlight policy starts off and requires RR-managed HBM. |
 | `TARGET_ENABLE_RR_PIXEL_NETWORK` | Product | On for Pixel phones. Temporary carrier policy tests require a debuggable build. |
+| `TARGET_ENABLE_RR_PIXEL_SATURATION` | Product | On for eligible RR Pixel products. Set to `false` to omit the Display saturation page. |
 | `TARGET_ENABLE_RR_PIXEL_INDICATORS` | Product | On for listed Pixel phones. The three user preferences are off by default. |
 | `TARGET_SUPPORTS_PIXEL_BATTERY_SHARE` | Board | Excluded on the Pixel 10 and 11 families. Other RR Pixels require a working PowerShare service. Set to `false` to opt out. |
 | `TARGET_SUPPORTS_PIXEL_SMART_5G` | Board | On for listed 5G Pixel phones. Per-SIM Smart 5G defaults off. |

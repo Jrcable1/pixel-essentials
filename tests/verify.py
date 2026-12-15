@@ -101,7 +101,7 @@ all:
                 assert ("rr-pixel-adaptive.xml" in result) == (flag == "true"), phone
         print("Verified all three Muzel product prefixes with adaptive features on and off.")
 
-    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True, share=None, network=True, hbm=True):
+    def check(device, manufacturer="Google", product=None, audio=True, haptic=True, allowed=True, smart=None, adaptive=True, translate=None, indicators=True, share=None, network=True, hbm=True, saturation=True):
         command = ["make", "--no-print-directory", "-sf", "-", "TARGET_DEVICE="+device,
                    "PRODUCT_MANUFACTURER="+manufacturer, "TARGET_PRODUCT="+(product or "rr_"+device)]
         command.append("TARGET_ENABLE_RR_PIXEL_ADAPTIVE=" + ("true" if adaptive else "false"))
@@ -119,9 +119,13 @@ all:
             command.append("TARGET_ENABLE_RR_PIXEL_AUDIO=false")
         if not haptic:
             command.append("TARGET_ENABLE_RR_PIXEL_HAPTICS=false")
+        if not saturation:
+            command.append("TARGET_ENABLE_RR_PIXEL_SATURATION=false")
         actual = subprocess.check_output(command, input=harness, text=True).split()
         wanted = []
         if allowed:
+            if saturation:
+                wanted.append("RRPixelSaturation")
             if device in translate_phones and (translate == "true" or
                     (translate is None and device in translate_defaults)):
                 wanted.append("RRPixelLiveTranslateOverlay")
@@ -151,6 +155,7 @@ all:
         assert sorted(actual) == sorted(wanted), (device, manufacturer, product, actual)
     for device in devices:
         check(device)
+        check(device, saturation=False)
         check(device, hbm=False)
         check(device, network=False)
         check(device, indicators=False)
@@ -169,7 +174,7 @@ all:
     check("mustang", audio=False)
     check("frankel", haptic=False)
     check("blazer", audio=False, haptic=False)
-print("Verified 66 files, 21 mappings, 38 Pixel targets and 504 product cases including Battery Share, Live Translate and indicators.")
+print("Verified 66 assets, 21 mappings, 38 Pixel targets and 542 product cases including saturation, Battery Share, Live Translate and indicators.")
 
 # Keep the device-tree flag reference synchronized across feature guides.
 reference = "## Pixel Essentials build flags"

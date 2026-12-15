@@ -12,6 +12,7 @@ rr_pe_smart_5g :=
 rr_pe_adaptive :=
 rr_pe_translate :=
 rr_pe_battery_share :=
+rr_pe_saturation :=
 
 # All hardware-specific packages belong inside this gate.
 ifeq ($(rr_pe_eligible),true)
@@ -31,6 +32,11 @@ endef
 
 include $(LOCAL_PATH)/assets.mk
 rr_pe_haptics += RRPixelEssentialsVibrationOverlay
+
+# Saturation is installed only on eligible RR Pixel products.
+ifneq ($(TARGET_ENABLE_RR_PIXEL_SATURATION),false)
+rr_pe_saturation := RRPixelSaturation
+endif
 
 # All RR Pixels may test the clients. Touch verifies the live Google interface.
 ifneq ($(TARGET_ENABLE_RR_PIXEL_ADAPTIVE),false)
@@ -213,6 +219,12 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := RRPixelEssentialsBatteryShare
 LOCAL_REQUIRED_MODULES := $(rr_pe_battery_share)
 include $(BUILD_PHONY_PACKAGE)
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := RRPixelEssentialsSaturation
+LOCAL_REQUIRED_MODULES := $(rr_pe_saturation)
+include $(BUILD_PHONY_PACKAGE)
+rr_pe_saturation :=
 
 rr_pe_smart_5g :=
 rr_pe_battery_share :=

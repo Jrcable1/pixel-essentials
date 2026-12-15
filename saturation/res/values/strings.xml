@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saturation_title">Saturation</string>
+    <string name="saturation_summary">Adjust the display color intensity</string>
+    <string name="saturation_value">%1$d%%</string>
+    <string name="saturation_range">0% = Grayscale · 100% = Default · 200% = Boosted</string>
+    <string name="saturation_footer">Changing the display color mode can reset saturation. Reopen this page to reapply your saved level.</string>
+    <string name="saturation_apply_error">Unable to apply saturation. This build may be missing RR's SurfaceFlinger saturation support.</string>
+</resources>
