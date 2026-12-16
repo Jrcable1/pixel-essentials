@@ -6,9 +6,11 @@ package org.resurrectedremix.pixelessentials.saturation;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
@@ -16,6 +18,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class SaturationActivity extends Activity {
+    private static final String TAG = "RRPixelSaturation";
+
     private final ExecutorService mSaturationExecutor =
             Executors.newSingleThreadExecutor();
     private SeekBar mSaturationSlider;
@@ -30,63 +34,84 @@ public final class SaturationActivity extends Activity {
             getActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        final int currentLevel = SaturationController.getLevel(this);
+        int currentLevel = 100;
+        boolean loaded = true;
+        try {
+            currentLevel = SaturationController.getLevel(this);
+        } catch (RuntimeException e) {
+            // A preference/storage problem must not leave the settings page blank.
+            loaded = false;
+            Log.e(TAG, "Unable to read the saved saturation level", e);
+        }
+
         final int padding = dp(24);
+        final ScrollView scrollView = new ScrollView(this);
+        scrollView.setFillViewport(true);
 
         final LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(padding, padding, padding, padding);
+        content.setPadding(padding, dp(20), padding, dp(24));
+        scrollView.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT,
+                ScrollView.LayoutParams.WRAP_CONTENT));
 
         final TextView summary = new TextView(this);
         summary.setText(R.string.saturation_summary);
-        summary.setTextSize(14);
-        addSpacedView(content, summary, dp(8));
+        summary.setTextSize(16);
+        addSpacedView(content, summary, 0);
 
         mValue = new TextView(this);
-        mValue.setTextSize(18);
+        mValue.setTextSize(24);
+        mValue.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         addSpacedView(content, mValue, dp(28));
 
         mSaturationSlider = new SeekBar(this);
         mSaturationSlider.setMax(200);
         mSaturationSlider.setProgress(currentLevel);
+        mSaturationSlider.setMinimumHeight(dp(48));
+        mSaturationSlider.setContentDescription(getString(R.string.saturation_title));
         addSpacedView(content, mSaturationSlider, dp(8));
 
         final TextView range = new TextView(this);
         range.setText(R.string.saturation_range);
-        range.setTextSize(12);
-        addSpacedView(content, range, dp(8));
+        range.setTextSize(14);
+        addSpacedView(content, range, dp(12));
 
         final TextView footer = new TextView(this);
         footer.setText(R.string.saturation_footer);
-        footer.setTextSize(12);
-        addSpacedView(content, footer, dp(24));
+        footer.setTextSize(14);
+        addSpacedView(content, footer, dp(28));
 
         mStatus = new TextView(this);
-        mStatus.setText(R.string.saturation_apply_error);
-        mStatus.setTextSize(12);
-        mStatus.setVisibility(View.GONE);
-        content.addView(mStatus, matchWrap());
+        mStatus.setText(loaded
+                ? R.string.saturation_apply_error : R.string.saturation_load_error);
+        mStatus.setTextSize(14);
+        mStatus.setVisibility(loaded ? View.GONE : View.VISIBLE);
+        addSpacedView(content, mStatus, dp(16));
 
-        setContentView(content);
+        setContentView(scrollView);
         updateValue(currentLevel);
 
-        mSaturationSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                updateValue(progress);
-                if (fromUser) {
-                    applySaturationInBackground(progress);
-                }
-            }
+        mSaturationSlider.setOnSeekBarChangeListener(
+                new SeekBar.OnSeekBarChangeListener() {
+                    @Override
+                    public void onProgressChanged(
+                            SeekBar seekBar, int progress, boolean fromUser) {
+                        updateValue(progress);
+                        if (fromUser) {
+                            applySaturationInBackground(progress);
+                        }
+                    }
 
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {}
 
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                SaturationController.saveLevel(SaturationActivity.this, seekBar.getProgress());
-            }
-        });
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {
+                        SaturationController.saveLevel(
+                                SaturationActivity.this, seekBar.getProgress());
+                    }
+                });
     }
 
     @Override
@@ -126,6 +151,7 @@ public final class SaturationActivity extends Activity {
                     getApplicationContext(), level);
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed() && mStatus != null) {
+                    mStatus.setText(R.string.saturation_apply_error);
                     mStatus.setVisibility(success ? View.GONE : View.VISIBLE);
                 }
             });
@@ -137,15 +163,11 @@ public final class SaturationActivity extends Activity {
     }
 
     private void addSpacedView(LinearLayout parent, View child, int topMargin) {
-        final LinearLayout.LayoutParams params = matchWrap();
-        params.topMargin = topMargin;
-        parent.addView(child, params);
-    }
-
-    private LinearLayout.LayoutParams matchWrap() {
-        return new LinearLayout.LayoutParams(
+        final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = topMargin;
+        parent.addView(child, params);
     }
 
     private int dp(int value) {

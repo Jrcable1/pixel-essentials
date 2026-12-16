@@ -6,4 +6,5 @@
     <string name="saturation_range" formatted="false">0% = Grayscale · 100% = Default · 200% = Boosted</string>
     <string name="saturation_footer">Changing the display color mode can reset saturation. Reopen this page to reapply your saved level.</string>
     <string name="saturation_apply_error">Unable to apply saturation. This build may be missing RR\'s SurfaceFlinger saturation support.</string>
+    <string name="saturation_load_error">Unable to load the saved saturation level. Showing the default value.</string>
 </resources>
