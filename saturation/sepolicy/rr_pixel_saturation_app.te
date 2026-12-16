@@ -1,0 +1,12 @@
+# Dedicated SELinux domain for the standalone saturation controller.
+type rr_pixel_saturation_app, domain, coredomain;
+app_domain(rr_pixel_saturation_app)
+
+binder_use(rr_pixel_saturation_app)
+allow rr_pixel_saturation_app surfaceflinger_service:service_manager find;
+binder_call(rr_pixel_saturation_app, surfaceflinger)
+
+# The app uses device-protected preferences with the system app data label.
+allow rr_pixel_saturation_app system_app_data_file:dir create_dir_perms;
+allow rr_pixel_saturation_app system_app_data_file:{ file lnk_file } create_file_perms;
+allow rr_pixel_saturation_app system_data_file:dir search;

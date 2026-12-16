@@ -6,6 +6,7 @@ package org.resurrectedremix.pixelessentials.saturation;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
@@ -16,6 +17,9 @@ final class SaturationController {
     private static final String TAG = "RRPixelSaturation";
     private static final String PREFS_NAME = "pixel_saturation";
     private static final String KEY_LEVEL = "saturation_level";
+    private static final String LEGACY_PACKAGE = "org.evolution.pixelparts";
+    private static final String LEGACY_PREFS = "org.evolution.pixelparts_preferences";
+    private static final String LEGACY_KEY = "saturation";
     private static final int DEFAULT_LEVEL = 100;
     private static final int MIN_LEVEL = 0;
     private static final int MAX_LEVEL = 200;
@@ -30,7 +34,13 @@ final class SaturationController {
     private SaturationController() {}
 
     static int getLevel(Context context) {
-        return clamp(getPreferences(context).getInt(KEY_LEVEL, DEFAULT_LEVEL));
+        final SharedPreferences preferences = getPreferences(context);
+        if (!preferences.contains(KEY_LEVEL)) {
+            // Preserve the existing PixelParts choice on upgrades where it is installed.
+            final int legacyLevel = readLegacyLevel(context);
+            preferences.edit().putInt(KEY_LEVEL, clamp(legacyLevel)).apply();
+        }
+        return clamp(preferences.getInt(KEY_LEVEL, DEFAULT_LEVEL));
     }
 
     static void saveLevel(Context context, int level) {
@@ -69,6 +79,20 @@ final class SaturationController {
             return false;
         } finally {
             data.recycle();
+        }
+    }
+
+    private static int readLegacyLevel(Context context) {
+        try {
+            final Context legacyContext = context
+                    .createPackageContext(LEGACY_PACKAGE, 0)
+                    .createDeviceProtectedStorageContext();
+            final SharedPreferences legacyPreferences = legacyContext.getSharedPreferences(
+                    LEGACY_PREFS, Context.MODE_PRIVATE);
+            return legacyPreferences.getInt(LEGACY_KEY, DEFAULT_LEVEL);
+        } catch (PackageManager.NameNotFoundException e) {
+            // PixelParts is no longer installed; use the normal default.
+            return DEFAULT_LEVEL;
         }
     }
 
