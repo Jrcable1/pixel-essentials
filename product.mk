@@ -38,9 +38,4 @@ endif
 PRODUCT_PACKAGES += RRPixelEssentialsBatteryShare
 ifneq ($(TARGET_ENABLE_RR_PIXEL_SATURATION),false)
 PRODUCT_PACKAGES += RRPixelEssentialsSaturation
-# This app has its own system-UID SELinux domain so it can call SurfaceFlinger.
-# Scope the policy to RR products; Android.mk still controls Pixel eligibility.
-ifneq ($(filter rr_%,$(TARGET_PRODUCT)),)
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/pixel-essentials/saturation/sepolicy
-endif
 endif

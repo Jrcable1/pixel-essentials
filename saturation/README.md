@@ -12,7 +12,7 @@ The selected level is saved in device-protected preferences, applied immediately
 
 The app is packaged as `RRPixelSaturation` and discovered by Settings through the `com.android.settings.action.IA_SETTINGS` display category. It does not add a Quick Settings tile and does not modify Settings or frameworks/base.
 
-The app runs in its own system-UID SELinux domain. The policy grants only the SurfaceFlinger service lookup and Binder call needed by the controller, plus access to its system app data. Pixel Essentials includes this policy through `SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS` for RR products.
+The app uses Android's standard `system_app` SELinux domain through the platform `user=system seinfo=platform` mapping. This preserves the normal application-service access required to attach to Activity Manager. RR's standard app Binder policy also permits calls to Binder services such as SurfaceFlinger; no saturation-specific SELinux domain or policy directory is added.
 
 The 0–200% boost requires RR's existing **SurfaceFlinger saturation transaction 1022** (the `Set saturation boost` handler in `frameworks/native/services/surfaceflinger/SurfaceFlinger.cpp`). The app deliberately uses that transaction rather than `ColorDisplayManager.setSaturationLevel()`, whose framework API is limited to 0–100% and cannot provide the boost range.
 

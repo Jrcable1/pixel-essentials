@@ -12,7 +12,12 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public final class SaturationActivity extends Activity {
+    private final ExecutorService mSaturationExecutor =
+            Executors.newSingleThreadExecutor();
     private SeekBar mSaturationSlider;
     private TextView mValue;
     private TextView mStatus;
@@ -70,8 +75,7 @@ public final class SaturationActivity extends Activity {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 updateValue(progress);
                 if (fromUser) {
-                    showApplyResult(SaturationController.apply(
-                            SaturationActivity.this, progress));
+                    applySaturationInBackground(progress);
                 }
             }
 
@@ -83,7 +87,6 @@ public final class SaturationActivity extends Activity {
                 SaturationController.saveLevel(SaturationActivity.this, seekBar.getProgress());
             }
         });
-
     }
 
     @Override
@@ -99,7 +102,7 @@ public final class SaturationActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (mSaturationSlider != null) {
-            showApplyResult(SaturationController.apply(this, mSaturationSlider.getProgress()));
+            applySaturationInBackground(mSaturationSlider.getProgress());
         }
     }
 
@@ -111,12 +114,26 @@ public final class SaturationActivity extends Activity {
         }
     }
 
-    private void updateValue(int level) {
-        mValue.setText(getString(R.string.saturation_value, level));
+    @Override
+    protected void onDestroy() {
+        mSaturationExecutor.shutdown();
+        super.onDestroy();
     }
 
-    private void showApplyResult(boolean success) {
-        mStatus.setVisibility(success ? View.GONE : View.VISIBLE);
+    private void applySaturationInBackground(int level) {
+        mSaturationExecutor.execute(() -> {
+            final boolean success = SaturationController.apply(
+                    getApplicationContext(), level);
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed() && mStatus != null) {
+                    mStatus.setVisibility(success ? View.GONE : View.VISIBLE);
+                }
+            });
+        });
+    }
+
+    private void updateValue(int level) {
+        mValue.setText(getString(R.string.saturation_value, level));
     }
 
     private void addSpacedView(LinearLayout parent, View child, int topMargin) {
